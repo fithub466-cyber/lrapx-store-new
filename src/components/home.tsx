@@ -8,8 +8,7 @@ import { formatTHB } from '@/lib/format';
 import { SectionHeading, RatingStars, SafeImage, ProductCard } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import {
-  Gamepad2, Zap, ShieldCheck, Timer, BadgeCheck,
-  ChevronRight, Gift, Star, ShoppingBag, Sparkles,
+  Gamepad2, Zap, ChevronRight, Star, ShoppingBag, Tag, TrendingUp,
 } from 'lucide-react';
 
 export function HomePage() {
@@ -19,6 +18,7 @@ export function HomePage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
   const [settings, setSettings] = useState<Record<string, string>>({});
+  const [stats, setStats] = useState({ users: 0, products: 0, stock: 0, sold: 0 });
 
   useEffect(() => {
     Promise.all([
@@ -27,13 +27,15 @@ export function HomePage() {
       api<{ reviews: Review[] }>('/api/data/reviews?limit=8', { silent: true }),
       api<{ products: Product[] }>('/api/data/products?featured=1&limit=8', { silent: true }),
       api<{ settings: Record<string, string> }>('/api/data/settings', { silent: true }),
+      api<{ users: number; products: number; stock: number; sold: number }>('/api/stats', { silent: true }),
     ])
-      .then(([c, b, r, p, s]) => {
+      .then(([c, b, r, p, s, st]) => {
         setCategories(c.categories);
         setBought(b.products.filter((x) => x.soldCount > 0).slice(0, 8));
         setReviews(r.reviews);
         setRecommendedProducts(p.products);
         setSettings(s.settings);
+        setStats(st);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -45,7 +47,7 @@ export function HomePage() {
   return (
     <div className="page-enter lrapx-home-page" style={{ backgroundImage: 'linear-gradient(rgba(0,0,0,.10), rgba(0,0,0,.16)), url("' + (settings.home_background_image || "/images/home-bg.webp") + '")' }}>
       <Hero settings={settings} loading={loading} />
-      <TrustBar settings={settings} />
+      <TrustBar stats={stats} loading={loading} />
 
       {/* หมวดหมู่ที่ 1: ไอดีเกม */}
       <section className="mx-auto max-w-7xl px-4 py-12 md:px-6">
@@ -247,29 +249,38 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
   );
 }
 
-function TrustBar({ settings }: { settings: Record<string, string> }) {
+function TrustBar({ stats, loading }: { stats: { users: number; products: number; stock: number; sold: number }; loading: boolean }) {
+  const formatCount = (value: number) => new Intl.NumberFormat('th-TH', { notation: value >= 1000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value);
   const items = [
-    { icon: Timer, image: settings.trust_1_image, title: settings.trust_1_title || 'ส่งไวใน 5-10 นาที', desc: settings.trust_1_desc || 'ดำเนินการรวดเร็วทุกออเดอร์' },
-    { icon: ShieldCheck, image: settings.trust_2_image, title: settings.trust_2_title || 'ปลอดภัย 100%', desc: settings.trust_2_desc || 'ระบบจ่ายเงินมาตรฐาน' },
-    { icon: BadgeCheck, image: settings.trust_3_image, title: settings.trust_3_title || 'ประกันไอดี 7 วัน', desc: settings.trust_3_desc || 'ยินดีรับผิดชอบทุกกรณี' },
-    { icon: Sparkles, image: settings.trust_4_image, title: settings.trust_4_title || 'ราคาดีกว่าในเกม', desc: settings.trust_4_desc || 'ส่วนลดทุกแพ็กเกจ' },
+    { label: 'USER', value: stats.users, caption: 'ผู้ใช้งานทั้งหมด', icon: TrendingUp },
+    { label: 'PRODUCT', value: stats.products, caption: 'สินค้าทั้งหมด', icon: ShoppingBag },
+    { label: 'STOCK', value: stats.stock, caption: 'สต็อกที่พร้อมขาย', icon: Tag },
+    { label: 'SOLD', value: stats.sold, caption: 'ขายแล้วทั้งหมด', icon: Star },
   ];
   return (
-    <div className="bg-transparent">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 md:grid-cols-4 md:px-6">
-        {items.map((it, i) => (
-          <div key={i} className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden text-primary">
-              {it.image ? <span className={`shine-sweep shine-target-trust-${i+1} inline-flex h-full w-full`}><span className="shine-sweep-overlay" aria-hidden="true" /><img src={it.image} alt="" className="h-full w-full object-contain" /></span> : <it.icon className="h-5 w-5" />}
-            </span>
-            <div className="min-w-0">
-              <div className="font-display text-sm font-semibold leading-snug">{it.title}</div>
-              <p className="mt-1 block text-xs leading-relaxed text-muted-foreground">{it.desc}</p>
+    <section className="mx-auto max-w-7xl px-4 py-8 md:px-6">
+      <div className="mb-5 flex items-center gap-3">
+        <TrendingUp className="h-6 w-6 shrink-0 text-primary" />
+        <div>
+          <h2 className="font-display text-lg font-bold">สถิติผู้ใช้งาน</h2>
+          <p className="text-sm text-muted-foreground">จำนวนผู้ใช้งานและสินค้าในร้านทั้งหมด</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-7">
+        {items.map((item) => (
+          <div key={item.label} className="min-w-0 text-center">
+            <div className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              {loading ? <span className="inline-block h-9 w-20 animate-pulse rounded bg-white/10" /> : (
+                <>{item.label.slice(0, Math.ceil(item.label.length / 2))}<span className="text-primary">{item.label.slice(Math.ceil(item.label.length / 2))}</span></>
+              )}
             </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {item.caption} <span className="font-semibold text-primary">{loading ? '—' : formatCount(item.value)}</span> {item.label === 'USER' ? 'คน' : 'ชิ้น'}
+            </p>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
