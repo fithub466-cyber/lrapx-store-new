@@ -432,3 +432,20 @@ svg.lucide {
   ::view-transition-old(root),
   ::view-transition-new(root) { animation-duration: 1ms; }
 }
+
+
+/* Reliable route cross-fade for all browsers, including Android WebView. */
+main {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+  transition: opacity 320ms ease, filter 320ms ease, transform 320ms ease;
+}
+html.lrapx-route-leaving main {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  main { transition-duration: 1ms; }
+}
