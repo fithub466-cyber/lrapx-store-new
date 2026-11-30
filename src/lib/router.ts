@@ -20,8 +20,24 @@ export function useHashRoute() {
 }
 
 export function navigate(to: string) {
-  window.location.hash = to;
-  window.scrollTo({ top: 0 });
+  const current = window.location.hash.replace(/^#/, '') || '/';
+  if (current === to) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  const changeRoute = () => {
+    window.location.hash = to;
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  // ใช้ View Transitions API ให้หน้าเดิมค่อย ๆ จาง แล้วหน้าใหม่ค่อย ๆ ปรากฏ
+  if (typeof document !== 'undefined' && 'startViewTransition' in document) {
+    (document as Document & { startViewTransition: (callback: () => void) => unknown })
+      .startViewTransition(changeRoute);
+  } else {
+    changeRoute();
+  }
 }
 
 
