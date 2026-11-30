@@ -389,3 +389,25 @@ svg.lucide {
   border: 0 !important;
   box-shadow: none !important;
 }
+
+/* Small warm glow that follows mouse movement and touch gestures. */
+.lrapx-pointer-glow {
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgba(255, 225, 190, .9);
+  border-radius: 9999px;
+  background: rgba(200, 149, 101, .28);
+  box-shadow: 0 0 10px 3px rgba(200, 149, 101, .42), 0 0 24px 8px rgba(200, 149, 101, .2);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1);
+  transition: opacity .22s ease, transform .14s ease;
+  will-change: left, top, opacity, transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lrapx-pointer-glow { transition: none; }
+}
