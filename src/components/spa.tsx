@@ -90,12 +90,64 @@ export default function App() {
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [loaderLogoVersion, setLoaderLogoVersion] = useState(0);
   const [minimumLoaderElapsed, setMinimumLoaderElapsed] = useState(false);
+  const [typedLoaderUrl, setTypedLoaderUrl] = useState('');
+  const [loaderCopied, setLoaderCopied] = useState(false);
 
   // แสดงหน้าโหลดอย่างน้อย 1.2 วินาที เพื่อให้ภาพที่ตั้งค่าไว้แสดงผลจริง ไม่หายไปทันทีหลัง API ตอบกลับ
   useEffect(() => {
     const timer = window.setTimeout(() => setMinimumLoaderElapsed(true), 1200);
     return () => window.clearTimeout(timer);
   }, []);
+
+  // พิมพ์ URL ทีละตัว รอ 3 วินาที แล้วลบทีละตัว วนซ้ำ
+  useEffect(() => {
+    const url = 'www.lrapxstore.vercel.com';
+    let index = 0;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      if (!deleting) {
+        index += 1;
+        setTypedLoaderUrl(url.slice(0, index));
+        if (index >= url.length) {
+          deleting = true;
+          timer = setTimeout(tick, 3000);
+        } else {
+          timer = setTimeout(tick, 105);
+        }
+      } else {
+        index -= 1;
+        setTypedLoaderUrl(url.slice(0, index));
+        if (index <= 0) {
+          deleting = false;
+          timer = setTimeout(tick, 450);
+        } else {
+          timer = setTimeout(tick, 65);
+        }
+      }
+    };
+    timer = setTimeout(tick, 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  async function copyLoaderUrl() {
+    try {
+      await navigator.clipboard.writeText('https://www.lrapxstore.vercel.com');
+      setLoaderCopied(true);
+      window.setTimeout(() => setLoaderCopied(false), 1800);
+    } catch {
+      const input = document.createElement('textarea');
+      input.value = 'https://www.lrapxstore.vercel.com';
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      input.remove();
+      setLoaderCopied(true);
+      window.setTimeout(() => setLoaderCopied(false), 1800);
+    }
+  }
 
   useEffect(() => {
     api<{ settings: Record<string, string> }>('/api/data/settings', { silent: true })
@@ -138,22 +190,33 @@ export default function App() {
     : '';
   if (!mounted || !settingsLoaded || !minimumLoaderElapsed) {
     return (
-      <div className="shine-sweep shine-target-loader-background relative flex min-h-screen flex-col bg-background" style={loaderBackground ? { backgroundImage: `linear-gradient(rgba(0,0,0,.58), rgba(0,0,0,.78)), url("${loaderBackground}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><span className="shine-sweep-overlay" aria-hidden="true" />
-        <div className="h-[104px] w-full border-b border-border bg-[#000000]" />
-        <div className="flex flex-1 items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            {settingsLoaded && <span className="shine-sweep shine-target-loader-logo inline-flex h-20 w-20"><span className="shine-sweep-overlay" aria-hidden="true" /><img src={loaderLogoSrc} alt="โลโก้ร้าน" className="h-20 w-20 object-contain animate-floaty" /></span>}
-            <div className="text-center text-sm font-semibold text-[#d9b18d]">{loaderSettings.loading_title || loaderSettings.store_name || "LrapX Store"}</div>
-            {loaderSettings.loading_subtitle && <div className="text-xs text-muted-foreground">{loaderSettings.loading_subtitle}</div>}
-            <div className="h-1.5 w-40 overflow-hidden rounded-full bg-secondary">
-              <div className="h-full w-1/2 animate-shimmer rounded-full bg-gradient-to-r from-[#8f603d] to-[#c89565]" />
-            </div>
-          </div>
+      <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-black px-5 text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-[27%] left-5 h-24 w-24 opacity-35" style={{ backgroundImage: 'radial-gradient(circle, #64748b 1px, transparent 1.5px)', backgroundSize: '18px 18px' }} />
+        <div className="relative z-10 flex w-full max-w-5xl flex-col items-center text-center">
+          <h1 className="text-balance text-3xl font-black uppercase tracking-tight text-white sm:text-5xl md:text-6xl" style={{ fontFamily: 'Arial, Helvetica, sans-serif', letterSpacing: '-0.035em' }}>
+            WELCOME TO LRAPX STORE
+          </h1>
+          <button
+            type="button"
+            onClick={copyLoaderUrl}
+            aria-label="คัดลอกที่อยู่เว็บไซต์"
+            className="mt-4 inline-flex min-h-8 items-center justify-center gap-1 border-b border-white/25 px-2 pb-1 font-mono text-xs tracking-[0.12em] text-white/65 transition-colors hover:text-white sm:text-sm"
+          >
+            <span>{typedLoaderUrl}</span><span className="animate-pulse text-white">|</span>
+            {loaderCopied && <span className="ml-2 text-[10px] font-semibold tracking-widest text-emerald-400">COPIED!</span>}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-white/30 bg-white px-8 py-3 text-xs font-extrabold tracking-[0.18em] text-black transition-all duration-200 hover:scale-[1.03] hover:bg-white/90 active:scale-95"
+          >
+            GO TO WEBSITE
+          </button>
         </div>
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-[17%] left-0 h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent" />
       </div>
     );
   }
-
   return (
     <div className="flex min-h-screen flex-col">
       <Header currentPath={path.split('?')[0]} />
