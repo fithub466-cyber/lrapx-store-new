@@ -202,7 +202,7 @@ export default function App() {
         <div aria-hidden="true" className="pointer-events-none absolute bottom-[27%] left-5 h-24 w-24 opacity-35" style={{ backgroundImage: 'radial-gradient(circle, #64748b 1px, transparent 1.5px)', backgroundSize: '18px 18px' }} />
         <div className="relative z-10 flex w-full max-w-5xl flex-col items-center text-center">
           <style>{`@keyframes loaderTitleReveal { 0% { opacity: 0; transform: translateY(28px); filter: blur(9px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }`}</style>
-          <h1 className="text-balance text-3xl font-black uppercase tracking-tight text-white sm:text-5xl md:text-6xl" style={{ animation: "loaderTitleReveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) both", style={{ fontFamily: 'Arial, Helvetica, sans-serif', letterSpacing: '-0.035em' }}>
+          <h1 className="text-balance text-3xl font-black uppercase tracking-tight text-white sm:text-5xl md:text-6xl" style={{ animation: "loaderTitleReveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) both", fontFamily: 'Arial, Helvetica, sans-serif', letterSpacing: '-0.035em' }}>
             WELCOME TO LRAPX STORE
           </h1>
           <button
