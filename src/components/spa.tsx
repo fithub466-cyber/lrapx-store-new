@@ -4,7 +4,7 @@
  */
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useHashRoute, navigate } from '@/lib/router';
 import { useApp } from '@/lib/store';
 import { api } from '@/lib/client';
@@ -19,6 +19,54 @@ import { AdminPage } from '@/components/admin';
 import { HowToPage, ContactPage, SearchPage } from '@/components/misc';
 import { Button } from '@/components/ui/button';
 import { Gamepad2 } from 'lucide-react';
+
+function PointerGlow() {
+  const glowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const glow = glowRef.current;
+    if (!glow) return;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' && event.buttons === 0) return;
+      glow.style.left = event.clientX + 'px';
+      glow.style.top = event.clientY + 'px';
+      glow.style.opacity = '1';
+      glow.style.transform = 'translate(-50%, -50%) scale(1)';
+      if (event.pointerType === 'touch') {
+        if (hideTimer) clearTimeout(hideTimer);
+        if (event.buttons === 0) hideTimer = setTimeout(() => { glow.style.opacity = '0'; }, 850);
+      }
+    };
+    const down = (event: PointerEvent) => {
+      if (hideTimer) clearTimeout(hideTimer);
+      glow.style.left = event.clientX + 'px';
+      glow.style.top = event.clientY + 'px';
+      glow.style.opacity = '1';
+      glow.style.transform = 'translate(-50%, -50%) scale(.78)';
+    };
+    const up = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => { glow.style.opacity = '0'; }, 850);
+      } else glow.style.transform = 'translate(-50%, -50%) scale(1)';
+    };
+    const leave = () => { glow.style.opacity = '0'; };
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', down, { passive: true });
+    window.addEventListener('pointerup', up, { passive: true });
+    window.addEventListener('pointercancel', up, { passive: true });
+    document.addEventListener('pointerleave', leave);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      document.removeEventListener('pointerleave', leave);
+      if (hideTimer) clearTimeout(hideTimer);
+    };
+  }, []);
+  return <div ref={glowRef} aria-hidden="true" className="lrapx-pointer-glow" />;
+}
 
 function NotFound() {
   return (
@@ -228,6 +276,7 @@ export default function App() {
   }
   return (
     <div className="flex min-h-screen flex-col">
+      <PointerGlow />
       <Header currentPath={path.split('?')[0]} />
       <main className="flex-1">
         <Router path={path} />
