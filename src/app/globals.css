@@ -411,3 +411,24 @@ svg.lucide {
 @media (prefers-reduced-motion: reduce) {
   .lrapx-pointer-glow { transition: none; }
 }
+
+
+/* Smooth cross-fade between routes (Chrome/Android View Transitions). */
+::view-transition-old(root) {
+  animation: lrapx-page-out 260ms ease both;
+}
+::view-transition-new(root) {
+  animation: lrapx-page-in 420ms ease both;
+}
+@keyframes lrapx-page-out {
+  from { opacity: 1; filter: blur(0); }
+  to { opacity: 0; filter: blur(3px); }
+}
+@keyframes lrapx-page-in {
+  from { opacity: 0; filter: blur(3px); }
+  to { opacity: 1; filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 1ms; }
+}
