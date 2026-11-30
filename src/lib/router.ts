@@ -19,6 +19,8 @@ export function useHashRoute() {
   return path;
 }
 
+let navigationTimer: ReturnType<typeof setTimeout> | undefined;
+
 export function navigate(to: string) {
   const current = window.location.hash.replace(/^#/, '') || '/';
   if (current === to) {
@@ -26,18 +28,20 @@ export function navigate(to: string) {
     return;
   }
 
-  const changeRoute = () => {
+  if (navigationTimer) clearTimeout(navigationTimer);
+
+  // ใช้ CSS cross-fade ที่รองรับทั้ง Chrome Android และ WebView
+  const root = document.documentElement;
+  root.classList.add('lrapx-route-leaving');
+
+  navigationTimer = window.setTimeout(() => {
     window.location.hash = to;
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  };
 
-  // ใช้ View Transitions API ให้หน้าเดิมค่อย ๆ จาง แล้วหน้าใหม่ค่อย ๆ ปรากฏ
-  if (typeof document !== 'undefined' && 'startViewTransition' in document) {
-    (document as Document & { startViewTransition: (callback: () => void) => unknown })
-      .startViewTransition(changeRoute);
-  } else {
-    changeRoute();
-  }
+    // รอให้ React แสดงเนื้อหาหน้าใหม่ก่อนเริ่ม fade-in
+    navigationTimer = window.setTimeout(() => {
+      root.classList.remove('lrapx-route-leaving');
+      navigationTimer = undefined;
+    }, 60);
+  }, 260);
 }
-
-
