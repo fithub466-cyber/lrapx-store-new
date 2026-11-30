@@ -92,6 +92,8 @@ export default function App() {
   const [minimumLoaderElapsed, setMinimumLoaderElapsed] = useState(false);
   const [typedLoaderUrl, setTypedLoaderUrl] = useState('');
   const [loaderCopied, setLoaderCopied] = useState(false);
+  const [enteredWebsite, setEnteredWebsite] = useState(false);
+  const [leavingLoader, setLeavingLoader] = useState(false);
 
   // แสดงหน้าโหลดอย่างน้อย 1.2 วินาที เพื่อให้ภาพที่ตั้งค่าไว้แสดงผลจริง ไม่หายไปทันทีหลัง API ตอบกลับ
   useEffect(() => {
@@ -129,6 +131,12 @@ export default function App() {
     timer = setTimeout(tick, 500);
     return () => clearTimeout(timer);
   }, []);
+
+  function enterWebsite() {
+    if (leavingLoader || enteredWebsite) return;
+    setLeavingLoader(true);
+    window.setTimeout(() => setEnteredWebsite(true), 750);
+  }
 
   async function copyLoaderUrl() {
     try {
@@ -188,9 +196,9 @@ export default function App() {
   const loaderBackground = loaderSettings.loader_background_image
     ? withLoaderCacheBuster(loaderSettings.loader_background_image)
     : '';
-  if (!mounted || !settingsLoaded || !minimumLoaderElapsed) {
+  if (!mounted || !settingsLoaded || !minimumLoaderElapsed || !enteredWebsite) {
     return (
-      <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-black px-5 text-white">
+      <div className={`relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-black px-5 text-white transition-opacity duration-700 ease-in-out ${leavingLoader ? "pointer-events-none opacity-0" : "opacity-100"}`}>
         <div aria-hidden="true" className="pointer-events-none absolute bottom-[27%] left-5 h-24 w-24 opacity-35" style={{ backgroundImage: 'radial-gradient(circle, #64748b 1px, transparent 1.5px)', backgroundSize: '18px 18px' }} />
         <div className="relative z-10 flex w-full max-w-5xl flex-col items-center text-center">
           <h1 className="text-balance text-3xl font-black uppercase tracking-tight text-white sm:text-5xl md:text-6xl" style={{ fontFamily: 'Arial, Helvetica, sans-serif', letterSpacing: '-0.035em' }}>
@@ -207,7 +215,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={enterWebsite}
             className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-white/30 bg-white px-8 py-3 text-xs font-extrabold tracking-[0.18em] text-black transition-all duration-200 hover:scale-[1.03] hover:bg-white/90 active:scale-95"
           >
             GO TO WEBSITE
