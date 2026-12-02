@@ -52,28 +52,50 @@ export function AdminPage() {
 }
 
 function AdminDashboard() {
+  const sections = [
+    { value: 'overview', label: 'ภาพรวม', icon: LayoutDashboard },
+    { value: 'orders', label: 'คำสั่งซื้อ', icon: ReceiptText },
+    { value: 'deposits', label: 'เติมเงิน', icon: CircleDollarSign },
+    { value: 'products', label: 'สินค้า', icon: Package },
+    { value: 'packages', label: 'แพ็กเกจเกม', icon: Zap },
+    { value: 'categories', label: 'หมวดหมู่', icon: FolderTree },
+    { value: 'users', label: 'สมาชิก', icon: Users },
+    { value: 'settings', label: 'ตั้งค่าร้าน', icon: Settings2 },
+  ];
   return (
-    <div className="page-enter mx-auto max-w-7xl px-4 py-10 md:px-6">
-      <SectionHeading icon={LayoutDashboard} title="หลังบ้าน LrapX Store" subtitle="จัดการร้านค้าทั้งหมดจากที่เดียว — สิทธิ์ตรวจสอบจาก Backend ทุกคำขอ" />
+    <div className="lrapx-admin page-enter mx-auto max-w-[1440px] px-3 py-6 sm:px-5 md:px-7 md:py-9">
+      <header className="admin-heading mb-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.22em] text-[#9b91c9]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#9b91c9]" /> LRAPX STORE <span className="text-white/25">/</span> MANAGEMENT
+            </div>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">จัดการร้านค้า</h1>
+            <p className="mt-1.5 text-sm text-[#92919d]">ศูนย์ควบคุมระบบร้านค้าและการให้บริการ</p>
+          </div>
+          <div className="admin-secure-note flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-xs text-[#b8b5c5]">
+            <ShieldCheck className="h-4 w-4 text-[#9b91c9]" /> สิทธิ์ผู้ดูแลระบบ
+          </div>
+        </div>
+      </header>
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="bg-secondary/60 h-11 flex-wrap h-auto">
-          <TabsTrigger value="overview" className="px-4"><LayoutDashboard className="mr-1.5 h-4 w-4" /> ภาพรวม</TabsTrigger>
-          <TabsTrigger value="orders" className="px-4"><ReceiptText className="mr-1.5 h-4 w-4" /> คำสั่งซื้อ</TabsTrigger>
-          <TabsTrigger value="deposits" className="px-4"><CircleDollarSign className="mr-1.5 h-4 w-4" /> เติมเงิน</TabsTrigger>
-          <TabsTrigger value="products" className="px-4"><Package className="mr-1.5 h-4 w-4" /> สินค้า</TabsTrigger>
-          <TabsTrigger value="packages" className="px-4"><Zap className="mr-1.5 h-4 w-4" /> แพ็กเกจเติมเกม</TabsTrigger>
-          <TabsTrigger value="categories" className="px-4"><FolderTree className="mr-1.5 h-4 w-4" /> หมวดหมู่</TabsTrigger>
-          <TabsTrigger value="users" className="px-4"><Users className="mr-1.5 h-4 w-4" /> สมาชิก</TabsTrigger>
-          <TabsTrigger value="settings" className="px-4"><Settings2 className="mr-1.5 h-4 w-4" /> ตั้งค่าร้าน</TabsTrigger>
-        </TabsList>
-        <TabsContent value="overview" className="mt-5"><OverviewTab /></TabsContent>
-        <TabsContent value="orders" className="mt-5"><OrdersTab /></TabsContent>
-        <TabsContent value="deposits" className="mt-5"><DepositsTab /></TabsContent>
-        <TabsContent value="products" className="mt-5"><ProductsTab /></TabsContent>
-        <TabsContent value="packages" className="mt-5"><PackagesTab /></TabsContent>
-        <TabsContent value="categories" className="mt-5"><CategoriesTab /></TabsContent>
-        <TabsContent value="users" className="mt-5"><UsersTab /></TabsContent>
-        <TabsContent value="settings" className="mt-5"><SettingsTab /></TabsContent>
+        <div className="admin-nav-shell mb-6">
+          <TabsList className="admin-nav-list">
+            {sections.map(({ value, label, icon: Icon }) => (
+              <TabsTrigger key={value} value={value} className="admin-nav-trigger">
+                <Icon className="h-4 w-4 shrink-0" /> <span>{label}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        <TabsContent value="overview" className="admin-tab-content"><OverviewTab /></TabsContent>
+        <TabsContent value="orders" className="admin-tab-content"><OrdersTab /></TabsContent>
+        <TabsContent value="deposits" className="admin-tab-content"><DepositsTab /></TabsContent>
+        <TabsContent value="products" className="admin-tab-content"><ProductsTab /></TabsContent>
+        <TabsContent value="packages" className="admin-tab-content"><PackagesTab /></TabsContent>
+        <TabsContent value="categories" className="admin-tab-content"><CategoriesTab /></TabsContent>
+        <TabsContent value="users" className="admin-tab-content"><UsersTab /></TabsContent>
+        <TabsContent value="settings" className="admin-tab-content"><SettingsTab /></TabsContent>
       </Tabs>
     </div>
   );
