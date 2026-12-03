@@ -143,6 +143,15 @@ export default function App() {
   const [enteredWebsite, setEnteredWebsite] = useState(false);
   const [leavingLoader, setLeavingLoader] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
+  const musicVideoId = (() => {
+    const value = (loaderSettings.loader_music_youtube_url || 'https://youtu.be/TbjWsRQ6Hwk').trim();
+    try {
+      const url = new URL(value);
+      if (url.hostname === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] || '';
+      if (url.hostname.endsWith('youtube.com') || url.hostname.endsWith('youtube-nocookie.com')) return url.searchParams.get('v') || url.pathname.match(/\\/(?:embed|shorts|live)\\/([^/?]+)/)?.[1] || '';
+    } catch {}
+    return '';
+  })();
 
   // แสดงหน้าโหลดอย่างน้อย 1.2 วินาที เพื่อให้ภาพที่ตั้งค่าไว้แสดงผลจริง ไม่หายไปทันทีหลัง API ตอบกลับ
   useEffect(() => {
@@ -295,10 +304,10 @@ export default function App() {
       <Footer />
       {/* หน้าต่างย่อย (popup): สมัคร/เข้าสู่ระบบ/โปรไฟล์/กระเป๋าเงิน/เติมเงิน/ประวัติ */}
       <PopupOverlay />
-      {musicPlaying && (
+      {musicPlaying && musicVideoId && (
         <iframe
           title="LrapX Store background music"
-          src="https://www.youtube-nocookie.com/embed/TbjWsRQ6Hwk?autoplay=1&playsinline=1&controls=0&rel=0&modestbranding=1"
+          src={`https://www.youtube-nocookie.com/embed/${musicVideoId}?autoplay=1&playsinline=1&controls=0&rel=0&modestbranding=1`}
           allow="autoplay; encrypted-media"
           referrerPolicy="strict-origin-when-cross-origin"
           className="pointer-events-none fixed -left-[1000px] bottom-0 h-[200px] w-[200px] opacity-0"
