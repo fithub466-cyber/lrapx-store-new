@@ -142,7 +142,7 @@ export default function App() {
   const [loaderCopied, setLoaderCopied] = useState(false);
   const [enteredWebsite, setEnteredWebsite] = useState(false);
   const [leavingLoader, setLeavingLoader] = useState(false);
-  const [musicPlaying, setMusicPlaying] = useState(true);
+  const [musicPlaying, setMusicPlaying] = useState(false);
 
   // แสดงหน้าโหลดอย่างน้อย 1.2 วินาที เพื่อให้ภาพที่ตั้งค่าไว้แสดงผลจริง ไม่หายไปทันทีหลัง API ตอบกลับ
   useEffect(() => {
