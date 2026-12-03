@@ -1253,6 +1253,11 @@ function SettingsTab() {
   ];
 
   async function save() {
+    const youtubeUrl = (settings.loader_music_youtube_url ?? '').trim();
+    if (youtubeUrl && !/^https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)/i.test(youtubeUrl)) {
+      toast({ title: 'ลิงก์ YouTube ไม่ถูกต้อง', description: 'กรุณาใส่ลิงก์ YouTube เช่น https://youtu.be/รหัสวิดีโอ', variant: 'destructive' });
+      return;
+    }
     setSaving(true);
     try {
       await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify({ settings }) });
@@ -1269,6 +1274,17 @@ function SettingsTab() {
 
   return (
     <div className="space-y-5">
+      <div className="gaming-card border border-primary/40 p-6 space-y-3">
+        <div>
+          <h3 className="font-display font-semibold mb-1">เพลงหน้าเริ่มต้นเว็บไซต์</h3>
+          <p className="text-xs text-muted-foreground">ใส่ลิงก์ YouTube เพื่อเปลี่ยนเพลงที่ปุ่มลำโพงบนหน้ากดเข้าเว็บไซต์จะเล่น รองรับลิงก์ youtu.be และ youtube.com ผู้เข้าชมต้องแตะปุ่มลำโพงเพื่อเริ่มเล่นตามข้อจำกัดของเบราว์เซอร์</p>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="loader-music-youtube-url">ลิงก์เพลงจาก YouTube</Label>
+          <Input id="loader-music-youtube-url" type="url" value={settings.loader_music_youtube_url ?? ""} onChange={(e) => setSettings((current) => ({ ...current, loader_music_youtube_url: e.target.value }))} placeholder="https://youtu.be/xxxxxxxxxxx" className="bg-secondary/60" />
+          <p className="text-xs text-muted-foreground">เว้นว่างเพื่อใช้เพลงเริ่มต้นของร้าน จากนั้นกด “บันทึกทั้งหมด”</p>
+        </div>
+      </div>
       <div className="sticky top-2 z-20 flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-background/95 p-3 shadow-lg backdrop-blur"><div><b className="text-sm">บันทึกการเปลี่ยนแปลง</b><p className="text-xs text-muted-foreground">แก้ไขหลายส่วนแล้วบันทึกได้จากตรงนี้</p></div><Button onClick={save} disabled={saving} className="bg-primary text-primary-foreground">{saving&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}บันทึกทั้งหมด</Button></div>
       <div className="gaming-card p-6 space-y-4">
         <div>
