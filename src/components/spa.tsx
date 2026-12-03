@@ -148,7 +148,7 @@ export default function App() {
     try {
       const url = new URL(value);
       if (url.hostname === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] || '';
-      if (url.hostname.endsWith('youtube.com') || url.hostname.endsWith('youtube-nocookie.com')) return url.searchParams.get('v') || url.pathname.match(/\\/(?:embed|shorts|live)\\/([^/?]+)/)?.[1] || '';
+      if (url.hostname.endsWith('youtube.com') || url.hostname.endsWith('youtube-nocookie.com')) return url.searchParams.get('v') || url.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1] || '';
     } catch {}
     return '';
   })();
