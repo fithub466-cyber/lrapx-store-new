@@ -142,7 +142,7 @@ export default function App() {
   const [loaderCopied, setLoaderCopied] = useState(false);
   const [enteredWebsite, setEnteredWebsite] = useState(false);
   const [leavingLoader, setLeavingLoader] = useState(false);
-  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(true);
   const musicVideoId = (() => {
     const value = (loaderSettings.loader_music_youtube_url || 'https://youtu.be/TbjWsRQ6Hwk').trim();
     try {
