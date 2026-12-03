@@ -142,7 +142,7 @@ export default function App() {
   const [loaderCopied, setLoaderCopied] = useState(false);
   const [enteredWebsite, setEnteredWebsite] = useState(false);
   const [leavingLoader, setLeavingLoader] = useState(false);
-  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(true);
 
   // แสดงหน้าโหลดอย่างน้อย 1.2 วินาที เพื่อให้ภาพที่ตั้งค่าไว้แสดงผลจริง ไม่หายไปทันทีหลัง API ตอบกลับ
   useEffect(() => {
@@ -183,7 +183,6 @@ export default function App() {
 
   function enterWebsite() {
     if (leavingLoader || enteredWebsite) return;
-    setMusicPlaying(true);
     setLeavingLoader(true);
     window.setTimeout(() => setEnteredWebsite(true), 750);
   }
@@ -249,6 +248,16 @@ export default function App() {
   if (!mounted || !settingsLoaded || !minimumLoaderElapsed || !enteredWebsite) {
     return (
       <div className={`relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-black px-5 text-white transition-opacity duration-700 ease-in-out ${leavingLoader ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+        <button
+          type="button"
+          onClick={() => setMusicPlaying((playing) => !playing)}
+          aria-label={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
+          title={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
+          className="fixed right-4 top-4 z-[10000] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/80 text-white shadow-lg transition hover:border-[#c89565] hover:text-[#c89565] active:scale-95"
+        >
+          {musicPlaying ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+        </button>
+
         <div aria-hidden="true" className="pointer-events-none absolute bottom-[27%] left-5 h-24 w-24 opacity-35" style={{ backgroundImage: 'radial-gradient(circle, #64748b 1px, transparent 1.5px)', backgroundSize: '18px 18px' }} />
         <div className="relative z-10 flex w-full max-w-5xl flex-col items-center text-center">
           <style>{`@keyframes loaderTitleReveal { 0% { opacity: 0; transform: translateY(28px); filter: blur(9px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }`}</style>
@@ -292,7 +301,7 @@ export default function App() {
           src="https://www.youtube-nocookie.com/embed/TbjWsRQ6Hwk?autoplay=1&playsinline=1&controls=0&rel=0&modestbranding=1"
           allow="autoplay; encrypted-media"
           referrerPolicy="strict-origin-when-cross-origin"
-          className="pointer-events-none fixed bottom-0 left-0 h-px w-px opacity-0"
+          className="pointer-events-none fixed -left-[1000px] bottom-0 h-[200px] w-[200px] opacity-0"
           tabIndex={-1}
           aria-hidden="true"
         />
