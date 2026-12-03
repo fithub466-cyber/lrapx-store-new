@@ -320,7 +320,7 @@ export default function App() {
         onClick={() => setMusicPlaying((playing) => !playing)}
         aria-label={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
         title={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
-        className="fixed right-4 top-4 z-[10000] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-lg backdrop-blur-md transition hover:border-[#c89565]/70 hover:text-[#c89565] active:scale-95"
+        className="fixed bottom-4 left-4 z-[10000] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-lg backdrop-blur-md transition hover:border-[#c89565]/70 hover:text-[#c89565] active:scale-95"
       >
         {musicPlaying ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
       </button>
