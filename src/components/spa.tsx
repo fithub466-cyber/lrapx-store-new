@@ -18,7 +18,7 @@ import { ProfilePage, WalletPage, DepositPage, OrdersPage } from '@/components/a
 import { AdminPage } from '@/components/admin';
 import { HowToPage, ContactPage, SearchPage } from '@/components/misc';
 import { Button } from '@/components/ui/button';
-import { Gamepad2 } from 'lucide-react';
+import { Gamepad2, Volume2, VolumeX } from 'lucide-react';
 
 function PointerGlow() {
   const glowRef = useRef<HTMLDivElement>(null);
@@ -142,6 +142,7 @@ export default function App() {
   const [loaderCopied, setLoaderCopied] = useState(false);
   const [enteredWebsite, setEnteredWebsite] = useState(false);
   const [leavingLoader, setLeavingLoader] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
 
   // แสดงหน้าโหลดอย่างน้อย 1.2 วินาที เพื่อให้ภาพที่ตั้งค่าไว้แสดงผลจริง ไม่หายไปทันทีหลัง API ตอบกลับ
   useEffect(() => {
@@ -182,6 +183,7 @@ export default function App() {
 
   function enterWebsite() {
     if (leavingLoader || enteredWebsite) return;
+    setMusicPlaying(true);
     setLeavingLoader(true);
     window.setTimeout(() => setEnteredWebsite(true), 750);
   }
@@ -284,6 +286,26 @@ export default function App() {
       <Footer />
       {/* หน้าต่างย่อย (popup): สมัคร/เข้าสู่ระบบ/โปรไฟล์/กระเป๋าเงิน/เติมเงิน/ประวัติ */}
       <PopupOverlay />
+      {musicPlaying && (
+        <iframe
+          title="LrapX Store background music"
+          src="https://www.youtube-nocookie.com/embed/TbjWsRQ6Hwk?autoplay=1&playsinline=1&controls=0&rel=0&modestbranding=1"
+          allow="autoplay; encrypted-media"
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="pointer-events-none fixed bottom-0 left-0 h-px w-px opacity-0"
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
+      <button
+        type="button"
+        onClick={() => setMusicPlaying((playing) => !playing)}
+        aria-label={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
+        title={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
+        className="fixed right-4 top-4 z-[10000] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-lg backdrop-blur-md transition hover:border-[#c89565]/70 hover:text-[#c89565] active:scale-95"
+      >
+        {musicPlaying ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+      </button>
     </div>
   );
 }
