@@ -35,7 +35,7 @@ function AuthLayout({
     <div className="mb-6 text-center">
       {mode === 'login' && <div className="auth-form-eyebrow"><span /> MEMBER ACCESS <b>01 / 03</b></div>}
       <span className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary glow-purple ${mode === 'login' ? 'auth-form-icon' : ''}`}>
-        <Icon className="h-7 w-7" />
+        {mode === 'login' ? <img src="/images/lrapx-login-emblem.webp" alt="" aria-hidden="true" /> : <Icon className="h-7 w-7" />}
       </span>
       <h1 className={`font-display text-2xl font-bold ${mode === 'login' ? 'auth-form-title' : ''}`}>{title}</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
@@ -64,7 +64,7 @@ function AuthLayout({
       <div className={mode === 'login' ? 'auth-login-layout' : 'relative w-full max-w-md'}>
         {mode === 'login' && (
           <aside className="auth-login-brand">
-            <div className="auth-login-logo"><span><ShieldCheck className="h-4 w-4" /></span><b>LRAPX <i>STORE</i></b><small>MEMBER PORTAL</small></div>
+            <div className="auth-login-logo"><span className="auth-login-logo-mark"><img src="/images/lrapx-login-emblem.webp" alt="" aria-hidden="true" /></span><b>LRAPX <i>STORE</i></b><small>MEMBER PORTAL</small></div>
             <div className="auth-login-orbit auth-login-orbit-one" aria-hidden="true" />
             <div className="auth-login-orbit auth-login-orbit-two" aria-hidden="true" />
             <div className="auth-login-hero-copy">

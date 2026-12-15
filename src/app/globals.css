@@ -1249,3 +1249,118 @@ html.lrapx-route-leaving main {
 @media (prefers-reduced-motion: reduce) {
   .auth-login-form .auth-form-card::after { animation: none !important; }
 }
+
+/* LRAPX signature: metallic lettering and the user's own red mascot mark. */
+.auth-stage-login { --lrapx-red: #ff2638; --lrapx-chrome: #e5e8ed; }
+.auth-login-logo { gap: 12px; }
+.auth-login-logo b {
+  display: block;
+  color: transparent;
+  background: linear-gradient(180deg, #fff 4%, #f6dfe0 32%, #ff3747 62%, #a70917 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-size: 18px;
+  line-height: .95;
+  letter-spacing: .14em;
+  filter: drop-shadow(0 2px 8px #e31a2b70);
+}
+.auth-login-logo b i {
+  display: block;
+  margin-top: 5px;
+  color: transparent;
+  background: linear-gradient(180deg, #fff 0%, #c2c6cc 42%, #f6f7f8 54%, #7e858d 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-size: 9px;
+  letter-spacing: .48em;
+  filter: drop-shadow(0 2px 3px #000);
+}
+.auth-login-logo > .auth-login-logo-mark {
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid #ff34464f;
+  border-radius: 13px;
+  padding: 0;
+  background: #050304;
+  box-shadow: 0 0 22px #f51f343f, inset 0 0 12px #ff263820;
+}
+.auth-login-logo-mark img { width: 100%; height: 100%; object-fit: cover; }
+.auth-login-form .auth-form-icon {
+  width: 66px;
+  height: 66px;
+  overflow: hidden;
+  border: 1px solid #ff374a99;
+  border-radius: 18px;
+  padding: 0;
+  background: #050304;
+  box-shadow: 0 0 0 4px #ff263814, 0 0 30px #ff263866, inset 0 0 16px #ff263822;
+  animation: authEmblemPulse 3s ease-in-out infinite;
+}
+.auth-login-form .auth-form-icon img { width: 100%; height: 100%; object-fit: cover; }
+.auth-login-form .auth-form-title {
+  color: transparent;
+  background: linear-gradient(100deg, #fff 0%, #f8dfe0 32%, #ff4a58 74%, #d7dade 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-family: "Oxanium", "Kanit", sans-serif;
+  font-weight: 700;
+  letter-spacing: .025em;
+  filter: drop-shadow(0 0 16px #ed253328);
+}
+.auth-login-form .auth-form-title + p { color: #c3b7b8; }
+.auth-login-kicker { color: #e2c5c7; }
+.auth-login-kicker svg { color: #ff5965; filter: drop-shadow(0 0 8px #ff2638b3); }
+.auth-login-hero-copy h2 span {
+  background: linear-gradient(100deg, #fff 0%, #f8dfe0 23%, #ff3446 56%, #b40e1c 82%, #f4f5f7 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0 5px 23px #ed25336b);
+}
+.auth-stage-login .auth-stage-wash { background: radial-gradient(ellipse at 22% 44%, #d00b242e, transparent 44%), radial-gradient(ellipse at 86% 18%, #ff263819, transparent 34%), linear-gradient(180deg, transparent, #08060780); }
+.auth-login-brand { border-color: #ff374a36; box-shadow: 0 28px 80px #0008, inset 0 1px #fff2f21c, 0 0 46px #e31a2b22; }
+.auth-login-brand::before { background: linear-gradient(125deg, #ee16241f, transparent 43%), radial-gradient(circle at 88% 35%, #ff26381c, transparent 40%); }
+.auth-login-brand::after { border-color: #ff415342; box-shadow: 0 0 0 18px #ff26380d, 0 0 0 42px #ff263808, 0 0 0 70px #ff263806; }
+.auth-login-orbit { border-color: #ff41534a; box-shadow: inset 0 0 65px #ff26380c, 0 0 45px #ff26381b; }
+.auth-login-orbit-two { border-color: #e5e8ed47; }
+.auth-login-form .auth-form-card { border-color: #ff374a52; box-shadow: 0 28px 80px #0009, 0 0 45px #ed25331b, inset 0 1px #fff5de1c; }
+.auth-login-form .auth-form-card::before { background: radial-gradient(ellipse at 50% -5%, #ff26381f, transparent 53%), linear-gradient(115deg, transparent 30%, #fff0c308 48%, transparent 67%); }
+.auth-login-form .auth-form-card:hover { border-color: #ff6674a1; box-shadow: 0 28px 80px #0009, 0 0 52px #ed253333, inset 0 1px #fff5de22; }
+.auth-login-form .auth-form-card::after { background: linear-gradient(100deg, transparent, #ff55651f, #fff2f21c, transparent); }
+.auth-login-form input:focus { border-color: #ff5266c4; box-shadow: 0 0 0 3px #ff263822, 0 0 22px #ff26381e; }
+.auth-login-form button[type="submit"] {
+  border-color: #ff8a94a8;
+  color: #fff;
+  background: linear-gradient(105deg, #9f101e, #e51e31 54%, #ff5360);
+  box-shadow: 0 7px 24px #e51e314d, inset 0 1px #fff8df8c;
+  text-shadow: 0 1px #69040c;
+}
+.auth-login-form button[type="submit"]:hover { filter: brightness(1.12); box-shadow: 0 10px 32px #f33a4f66, inset 0 1px #ffffffad; }
+.auth-login-form .text-primary { color: #ff7882; }
+.auth-login-form .text-primary:hover { color: #ffc3c7; }
+.auth-form-eyebrow { color: #f0bdc0; }
+.auth-form-eyebrow b { color: #98888a; }
+@keyframes authEmblemPulse {
+  0%, 100% { box-shadow: 0 0 0 4px #ff263814, 0 0 23px #ff263844, inset 0 0 16px #ff263822; }
+  50% { box-shadow: 0 0 0 6px #ff26381f, 0 0 38px #ff263877, inset 0 0 20px #ff263833; }
+}
+@media (prefers-reduced-motion: reduce) { .auth-login-form .auth-form-icon { animation: none !important; } }
+
+/* Store-wide LRAPX wordmark treatment, synced to the supplied red/chrome mascot logo. */
+.lrapx-wordmark {
+  display: inline-block;
+  color: transparent !important;
+  background: linear-gradient(180deg, #fff 0%, #f0d9da 34%, #ff3345 58%, #a30c19 88%, #f2f3f5 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  font-family: "Oxanium", "Kanit", sans-serif !important;
+  font-style: italic !important;
+  font-weight: 800 !important;
+  letter-spacing: .105em !important;
+  line-height: 1.05;
+  transform: skewX(-5deg);
+  filter: drop-shadow(0 1px 2px #080506) drop-shadow(0 0 9px #ed25333b);
+}
+@media (max-width: 380px) {
+  .lrapx-wordmark { letter-spacing: .065em !important; }
+}
