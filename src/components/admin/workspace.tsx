@@ -23,7 +23,7 @@ export type AdminNavItem = {
 };
 
 type AdminPreferences = {
-  accent: 'bronze' | 'ice' | 'violet' | 'mint';
+  accent: 'volt' | 'bronze' | 'ice' | 'violet' | 'mint';
   density: 'comfortable' | 'compact';
   motion: boolean;
   collapsed: boolean;
@@ -31,10 +31,11 @@ type AdminPreferences = {
 };
 
 const DEFAULT_PREFERENCES: AdminPreferences = {
-  accent: 'bronze', density: 'comfortable', motion: true, collapsed: false, glow: true,
+  accent: 'volt', density: 'comfortable', motion: true, collapsed: false, glow: true,
 };
 
 const ACCENTS: { id: AdminPreferences['accent']; label: string; color: string; description: string }[] = [
+  { id: 'volt', label: 'Volt', color: '#d6ff3f', description: 'Lime · คมชัดและกล้าแตกต่าง' },
   { id: 'bronze', label: 'Bronze', color: '#d9aa70', description: 'ทองแดง · เอกลักษณ์ LrapX' },
   { id: 'ice', label: 'Arctic', color: '#62d9e8', description: 'ฟ้าเย็น · คมชัด' },
   { id: 'violet', label: 'Nebula', color: '#b79bff', description: 'ม่วง · ลึกลับ' },
@@ -42,7 +43,7 @@ const ACCENTS: { id: AdminPreferences['accent']; label: string; color: string; d
 ];
 
 const GROUPS = ['หน้าหลัก', 'การขาย', 'แคตตาล็อก', 'ดูแลลูกค้า', 'ระบบ'];
-const PREFS_KEY = 'lrapx-admin-preferences-v1';
+const PREFS_KEY = 'lrapx-admin-preferences-v2';
 
 export function AdminWorkspace({
   sections,
@@ -107,7 +108,7 @@ export function AdminWorkspace({
   };
 
   const style = {
-    '--admin-accent': ACCENTS.find((accent) => accent.id === preferences.accent)?.color ?? '#d9aa70',
+    '--admin-accent': ACCENTS.find((accent) => accent.id === preferences.accent)?.color ?? '#d6ff3f',
   } as CSSProperties;
 
   const taskCount = sections.filter((section) => ['orders', 'deposits', 'reviews'].includes(section.value)).reduce((sum, section) => sum + (section.count ?? 0), 0);
