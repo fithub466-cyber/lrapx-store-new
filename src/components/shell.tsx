@@ -119,7 +119,7 @@ export function Header({ currentPath }: { currentPath: string }) {
               variant="outline"
               size="sm"
               className="hidden sm:inline-flex h-10 border-[#f0b429]/40 text-[#f0b429] hover:bg-[#f0b429]/10 hover:text-[#f0b429]"
-              onClick={() => (user ? setPopup('wallet') : setPopup('login'))}
+              onClick={() => (user ? setPopup('wallet') : navigate('/login'))}
             >
               <Wallet className="mr-1.5 h-4 w-4" />
               {user ? formatTHB(user.walletBalance) : 'กระเป๋าเงิน'}
@@ -129,10 +129,10 @@ export function Header({ currentPath }: { currentPath: string }) {
               <UserMenu />
             ) : (
               <div className="hidden sm:flex items-center gap-2">
-                <Button size="sm" variant="ghost" className="h-10" onClick={() => setPopup('login')}>
+                <Button size="sm" variant="ghost" className="h-10" onClick={() => navigate('/login')}>
                   <LogIn className="mr-1 h-4 w-4" /> เข้าสู่ระบบ
                 </Button>
-                <Button size="sm" className="h-10 btn-neon bg-gradient-to-r from-[#8f603d] to-[#c89565] text-white hover:from-[#a87349] hover:to-[#d7a879]" onClick={() => setPopup('register')}>
+                <Button size="sm" className="h-10 btn-neon bg-gradient-to-r from-[#8f603d] to-[#c89565] text-white hover:from-[#a87349] hover:to-[#d7a879]" onClick={() => navigate('/register')}>
                   <UserPlus className="mr-1 h-4 w-4" /> สมัครสมาชิก
                 </Button>
               </div>
@@ -218,7 +218,7 @@ function UserMenu() {
 }
 
 function SidebarDrawer({ currentPath }: { currentPath: string }) {
-  const { user, sidebarOpen, setSidebarOpen, refresh, setPopup } = useApp();
+  const { user, sidebarOpen, setSidebarOpen, setUser, refresh, setPopup } = useApp();
   const [settings, setSettings] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -253,6 +253,10 @@ function SidebarDrawer({ currentPath }: { currentPath: string }) {
   /** เปิดหน้าต่างย่อย (popup) แทนการเปลี่ยนหน้า — ใช้กับโปรไฟล์/กระเป๋าเงิน/เติมเงิน/ประวัติ */
   function openPopup(kind: 'profile' | 'wallet' | 'deposit' | 'orders' | 'login' | 'register') {
     setSidebarOpen(false);
+    if (kind === 'login' || kind === 'register') {
+      navigate(`/${kind}`);
+      return;
+    }
     setPopup(kind);
   }
 

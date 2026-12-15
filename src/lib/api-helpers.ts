@@ -4,7 +4,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { getSessionUser } from '@/lib/auth';
-import { User } from '@prisma/client';
+
+type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
 
 export function ok(data: unknown, init?: ResponseInit) {
   // no-store: ข้อมูลต้องสดเสมอ — สิ่งที่แอดมินบันทึกต้องขึ้นบนเว็บหลักทันที (กัน browser cache ข้อมูลเก่า)
@@ -30,14 +31,14 @@ export function handleError(e: unknown) {
   return err('เกิดข้อผิดพลาดภายในระบบ กรุณาลองใหม่ภายหลัง', 500);
 }
 
-export async function requireUser(req: NextRequest): Promise<User> {
+export async function requireUser(req: NextRequest): Promise<SessionUser> {
   const token = req.cookies.get('lrapx_session')?.value;
   const user = await getSessionUser(token);
   if (!user) throw new Error('UNAUTHORIZED');
   return user;
 }
 
-export async function requireAdmin(req: NextRequest): Promise<User> {
+export async function requireAdmin(req: NextRequest): Promise<SessionUser> {
   const user = await requireUser(req);
   if (user.role !== 'ADMIN') throw new Error('FORBIDDEN');
   return user;

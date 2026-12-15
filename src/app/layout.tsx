@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Kanit, Oxanium } from "next/font/google";
+import "@fontsource/kanit/400.css";
+import "@fontsource/kanit/500.css";
+import "@fontsource/kanit/600.css";
+import "@fontsource/kanit/700.css";
+import "@fontsource/oxanium/600.css";
+import "@fontsource/oxanium/700.css";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteImageEffects } from "@/components/site-image-effects";
-
-const kanit = Kanit({
-  variable: "--font-kanit",
-  weight: ["400", "500", "600", "700", "800"],
-  subsets: ["thai", "latin"],
-});
-
-const oxanium = Oxanium({ variable: "--font-brand", weight: ["600", "700", "800"], subsets: ["latin"] });
-
 
 export const metadata: Metadata = {
   title: "LrapX Store — ร้านขายไอดีเกมและเติมเกมออนไลน์",
@@ -39,9 +35,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" suppressHydrationWarning className="dark">
-      <body
-        className={`${kanit.variable} ${oxanium.variable} antialiased bg-background text-foreground`}
-      >
+      <body className="antialiased bg-background text-foreground">
         <SiteImageEffects />
         {children}
         <Toaster />

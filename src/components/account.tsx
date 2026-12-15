@@ -34,6 +34,7 @@ export function ProfilePage() {
 
   // ===== รูปโปรไฟล์: อัปโหลด / ลบ =====
   async function uploadAvatar(file: File) {
+    if (!user) return;
     setAvatarLoading(true);
     try {
       const form = new FormData();

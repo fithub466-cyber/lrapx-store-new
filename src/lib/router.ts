@@ -19,7 +19,7 @@ export function useHashRoute() {
   return path;
 }
 
-let navigationTimer: ReturnType<typeof setTimeout> | undefined;
+let navigationTimer: number | undefined;
 
 export function navigate(to: string) {
   const current = window.location.hash.replace(/^#/, '') || '/';

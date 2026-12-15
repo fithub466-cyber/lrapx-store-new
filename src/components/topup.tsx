@@ -96,7 +96,7 @@ export function TopupHubPage() {
 // ================= หน้าเติมเกมเฉพาะเกม (Free Fire / Roblox) =================
 
 export function GameTopupPage({ slug }: { slug: 'freefire-topup' | 'roblox-topup' | 'robux' }) {
-  const { user, setPopup } = useApp();
+  const { user } = useApp();
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [category, setCategory] = useState<Category | null>(null);
@@ -151,7 +151,7 @@ export function GameTopupPage({ slug }: { slug: 'freefire-topup' | 'roblox-topup
     }
     if (!user) {
       toast({ title: 'กรุณาเข้าสู่ระบบก่อนเติมเกม', description: 'สมัครสมาชิกได้ฟรี' });
-      setPopup('login');
+      navigate('/login');
       return;
     }
     setDialogOpen(true);
@@ -324,7 +324,7 @@ export function GameTopupPage({ slug }: { slug: 'freefire-topup' | 'roblox-topup
 // ================= หน้า Gift Game Pass =================
 
 export function GiftPassPage() {
-  const { user, setPopup } = useApp();
+  const { user } = useApp();
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<Category | null>(null);
   const [packages, setPackages] = useState<TopupPackage[]>([]);
@@ -353,7 +353,7 @@ export function GiftPassPage() {
     }
     if (!user) {
       toast({ title: 'กรุณาเข้าสู่ระบบก่อนสั่งซื้อ', description: 'สมัครสมาชิกได้ฟรี' });
-      setPopup('login');
+      navigate('/login');
       return;
     }
     setDialogOpen(true);

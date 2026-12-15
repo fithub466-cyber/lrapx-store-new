@@ -103,7 +103,32 @@ export type Review = {
   rating: number;
   comment: string;
   gameTag?: string | null;
+  approved?: boolean;
+  user?: { username: string } | null;
   createdAt: string;
+};
+
+export type AdminStats = {
+  orderCount: number;
+  userCount: number;
+  productsAvailable: number;
+  productsSold: number;
+  depositPending: number;
+  revenue: number;
+  statuses: Record<string, number>;
+  salesByDay: { day: string; total: number; count: number }[];
+  revenueToday: number;
+  revenueWeek: number;
+  revenueMonth: number;
+  avgOrderValue: number;
+  pendingOrders: number;
+  newUsersWeek: number;
+};
+
+export type AdminUserDetail = {
+  user: AdminUserRow & { avatar?: string | null; updatedAt: string; depositCount: number };
+  walletTx: WalletTx[];
+  recentOrders: Order[];
 };
 
 export type AdminUserRow = {

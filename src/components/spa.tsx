@@ -294,17 +294,18 @@ export default function App() {
       </div>
     );
   }
+  const isAdminWorkspace = path.split('?')[0] === '/admin';
   return (
-    <div className="flex min-h-screen flex-col">
-      <PointerGlow />
-      <Header currentPath={path.split('?')[0]} />
+    <div className={`flex min-h-screen flex-col ${isAdminWorkspace ? 'admin-route-shell' : ''}`}>
+      {!isAdminWorkspace && <PointerGlow />}
+      {!isAdminWorkspace && <Header currentPath={path.split('?')[0]} />}
       <main className="flex-1">
         <Router path={path} />
       </main>
-      <Footer />
+      {!isAdminWorkspace && <Footer />}
       {/* หน้าต่างย่อย (popup): สมัคร/เข้าสู่ระบบ/โปรไฟล์/กระเป๋าเงิน/เติมเงิน/ประวัติ */}
-      <PopupOverlay />
-      {musicPlaying && musicVideoId && (
+      {!isAdminWorkspace && <PopupOverlay />}
+      {!isAdminWorkspace && musicPlaying && musicVideoId && (
         <iframe
           title="LrapX Store background music"
           src={`https://www.youtube-nocookie.com/embed/${musicVideoId}?autoplay=1&playsinline=1&controls=0&rel=0&modestbranding=1`}
@@ -315,15 +316,17 @@ export default function App() {
           aria-hidden="true"
         />
       )}
-      <button
-        type="button"
-        onClick={() => setMusicPlaying((playing) => !playing)}
-        aria-label={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
-        title={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
-        className="fixed bottom-4 left-4 z-[10000] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-lg backdrop-blur-md transition hover:border-[#c89565]/70 hover:text-[#c89565] active:scale-95"
-      >
-        {musicPlaying ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
-      </button>
+      {!isAdminWorkspace && (
+        <button
+          type="button"
+          onClick={() => setMusicPlaying((playing) => !playing)}
+          aria-label={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
+          title={musicPlaying ? "ปิดเพลง" : "เปิดเพลง"}
+          className="fixed bottom-4 left-4 z-[10000] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white shadow-lg backdrop-blur-md transition hover:border-[#c89565]/70 hover:text-[#c89565] active:scale-95"
+        >
+          {musicPlaying ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+        </button>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * API หลังบ้าน Admin: /api/admin/[...slug] — ตรวจสิทธิ์จาก Backend ทุกคำขอ
- * GET: stats | products | categories | packages | orders | deposits | users | settings | payment-methods | reviews | reset-requests
- * POST: products | categories | packages
+ * GET: stats | products | categories | packages | orders | deposits | users | users/:id | settings | payment-methods | reviews | reset-requests
+ * POST: products | categories | packages | products/:id/duplicate | orders/bulk | deposits/bulk | products/bulk
  * PATCH: products/:id | categories/:id | packages/:id | orders/:id | deposits/:id | users/:id | settings | payment-methods/:id | reviews/:id
  * DELETE: products/:id | categories/:id | packages/:id | reviews/:id
  */
@@ -19,6 +19,94 @@ function mapProduct<T extends { images?: string; details?: string; credentialSto
     details: parseJson<{ label: string; value: string }[]>(p.details ?? '[]', []),
     credentials: parseJson<{ username: string; password: string }[]>(p.credentialStock ?? '[]', []),
   };
+}
+
+// Prisma client is generated at deployment; keep transaction callback locally untyped so this route still typechecks before generation.
+type TxClient = any;
+
+/** เปลี่ยนสถานะคำสั่งซื้อพร้อมผลข้างเคียง (คืนเงินกระเป๋า / คืนสินค้าไอดี) — ใช้ร่วมกันทั้ง PATCH เดี่ยวและ bulk */
+async function applyOrderStatus(tx: TxClient, orderId: string, newStatus: string) {
+  const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  if (!order) throw new Error('NOT_FOUND: ไม่พบคำสั่งซื้อ');
+  if (newStatus === order.status) return order;
+
+  // กรณียกเลิก/คืนเงิน: ถ้าชำระผ่านกระเป๋าและเดิมยังไม่ถูกยกเลิก → คืนเงินเข้ากระเป๋าอัตโนมัติ
+  const refundable = ['REVIEWING', 'PROCESSING', 'COMPLETED'].includes(order.status);
+  if ((newStatus === 'CANCELLED' || newStatus === 'REFUNDED') && refundable && order.paymentMethod === 'WALLET') {
+    const wallet = await tx.wallet.findUnique({ where: { userId: order.userId } });
+    if (wallet) {
+      const updated = await tx.wallet.update({ where: { id: wallet.id }, data: { balance: { increment: order.total } } });
+      await tx.walletTransaction.create({
+        data: {
+          refCode: makeRef('WT'),
+          walletId: wallet.id,
+          userId: order.userId,
+          type: 'REFUND',
+          direction: 'IN',
+          amount: order.total,
+          balanceAfter: updated.balance,
+          description: `คืนเงินคำสั่งซื้อ ${order.orderNo}`,
+          orderId: order.id,
+        },
+      });
+    }
+  }
+  // คืนสินค้าไอดีกลับมาพร้อมขาย ถ้ายกเลิกก่อนจัดส่งสำเร็จ
+  if (newStatus === 'CANCELLED' && order.type === 'GAME_ID' && order.status !== 'COMPLETED') {
+    for (const item of order.items) {
+      if (!item.productId) continue;
+      const product = await tx.product.findUnique({ where: { id: item.productId }, include: { category: { select: { deliveryMode: true } } } });
+      if (!product) continue;
+      if (product.category.deliveryMode === 'ACCOUNT') {
+        if (!item.deliveryInfo) continue;
+        const username = item.deliveryInfo.match(/User\s*:\s*(.*)/i)?.[1]?.trim();
+        const password = item.deliveryInfo.match(/Pass\s*:\s*(.*)/i)?.[1]?.trim();
+        if (username && password) {
+          const inventory = parseJson<{ username: string; password: string }[]>(product.credentialStock, []);
+          inventory.push({ username, password });
+          await tx.product.update({ where: { id: product.id }, data: { credentialStock: JSON.stringify(inventory), stock: inventory.length, status: 'AVAILABLE', soldCount: { decrement: 1 } } });
+        }
+      } else {
+        await tx.product.update({ where: { id: product.id }, data: { stock: 1, status: 'AVAILABLE', soldCount: { decrement: 1 } } });
+      }
+    }
+  }
+  return tx.order.update({ where: { id: order.id }, data: { status: newStatus }, include: { items: true } });
+}
+
+/** อนุมัติ/ปฏิเสธคำขอเติมเงิน — ใช้ร่วมกันทั้ง PATCH เดี่ยวและ bulk (กันอนุมัติซ้ำ) */
+async function applyDepositAction(tx: TxClient, depositId: string, action: 'approve' | 'reject', adminNote?: string) {
+  const deposit = await tx.deposit.findUnique({ where: { id: depositId } });
+  if (!deposit) throw new Error('NOT_FOUND: ไม่พบคำขอเติมเงิน');
+  if (deposit.status !== 'PENDING') throw new Error('BAD_REQUEST: คำขอนี้ถูกตรวจสอบไปแล้ว ป้องกันการอนุมัติซ้ำ');
+
+  if (action === 'approve') {
+    const wallet = await tx.wallet.upsert({ where: { userId: deposit.userId }, create: { userId: deposit.userId }, update: {} });
+    const updated = await tx.wallet.update({
+      where: { id: wallet.id },
+      data: { balance: { increment: deposit.amount } },
+    });
+    await tx.walletTransaction.create({
+      data: {
+        refCode: makeRef('WT'),
+        walletId: wallet.id,
+        userId: deposit.userId,
+        type: 'TOPUP',
+        direction: 'IN',
+        amount: deposit.amount,
+        balanceAfter: updated.balance,
+        description: `เติมเงินสำเร็จ (${deposit.method === 'TRUEMONEY_WALLET' || deposit.method === 'TRUEMONEY_ANGPAO' ? 'TrueMoney Wallet' : 'โอนธนาคาร'}) ${deposit.refNo}`,
+      },
+    });
+    return tx.deposit.update({
+      where: { id: deposit.id },
+      data: { status: 'SUCCESS', adminNote: adminNote ?? null, reviewedAt: new Date() },
+    });
+  }
+  return tx.deposit.update({
+    where: { id: deposit.id },
+    data: { status: 'REJECTED', adminNote: adminNote ?? 'ไม่พบรายการชำระเงิน', reviewedAt: new Date() },
+  });
 }
 
 const productBody = z.object({
@@ -56,21 +144,30 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
     const sp = req.nextUrl.searchParams;
 
     if (head === 'stats') {
-      const [orderCount, users, productsAvailable, productsSold, depositPending, completedOrders] = await Promise.all([
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+      const [orderCount, users, productsAvailable, productsSold, depositPending, completedOrders, pendingOrders, newUsersWeek] = await Promise.all([
         db.order.count(),
         db.user.count({ where: { role: 'USER' } }),
         db.product.count({ where: { status: 'AVAILABLE' } }),
         db.product.count({ where: { status: 'SOLD' } }),
         db.deposit.count({ where: { status: 'PENDING' } }),
         db.order.findMany({ where: { status: 'COMPLETED' }, select: { total: true, createdAt: true } }),
+        db.order.count({ where: { status: { in: ['PENDING_PAYMENT', 'REVIEWING', 'PROCESSING'] } } }),
+        db.user.count({ where: { role: 'USER', createdAt: { gte: weekAgo } } }),
       ]);
       const revenue = completedOrders.reduce((s, o) => s + o.total, 0);
+      const revenueToday = completedOrders.filter((o) => o.createdAt >= startOfDay).reduce((s, o) => s + o.total, 0);
+      const revenueWeek = completedOrders.filter((o) => o.createdAt >= weekAgo).reduce((s, o) => s + o.total, 0);
+      const revenueMonth = completedOrders.filter((o) => o.createdAt >= startOfMonth).reduce((s, o) => s + o.total, 0);
+      const avgOrderValue = completedOrders.length > 0 ? revenue / completedOrders.length : 0;
       const statuses: Record<string, number> = {};
       const allOrders = await db.order.findMany({ select: { status: true } });
       for (const o of allOrders) statuses[o.status] = (statuses[o.status] ?? 0) + 1;
 
       // ยอดขาย 7 วันล่าสุด
-      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
       const recentPaid = await db.order.findMany({
         where: { createdAt: { gte: weekAgo }, status: { in: ['COMPLETED', 'PROCESSING', 'REVIEWING'] } },
         select: { total: true, createdAt: true },
@@ -89,18 +186,54 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
         include: { user: { select: { username: true } }, items: { select: { name: true } } },
       });
 
+      // งานที่รอทำ + สินค้าขายดี + สต็อกใกล้หมด (สำหรับแดชบอร์ดหลังบ้าน)
+      const [pendingDeposits, topProducts, lowStockProducts] = await Promise.all([
+        db.deposit.findMany({
+          where: { status: 'PENDING' },
+          orderBy: { createdAt: 'desc' },
+          take: 5,
+          include: { user: { select: { username: true } } },
+        }),
+        db.product.findMany({
+          where: { soldCount: { gt: 0 } },
+          orderBy: { soldCount: 'desc' },
+          take: 5,
+          select: { id: true, code: true, title: true, price: true, soldCount: true, status: true },
+        }),
+        db.product.findMany({
+          where: { status: 'AVAILABLE', category: { deliveryMode: 'ACCOUNT' }, stock: { lte: 2 } },
+          orderBy: { stock: 'asc' },
+          take: 10,
+          select: { id: true, code: true, title: true, stock: true },
+        }),
+      ]);
+
       return ok({
         stats: {
           orderCount, userCount: users, productsAvailable, productsSold,
           depositPending, revenue, statuses, salesByDay,
+          revenueToday, revenueWeek, revenueMonth, avgOrderValue,
+          pendingOrders, newUsersWeek,
         },
         recentOrders,
+        pendingDeposits,
+        topProducts,
+        lowStockProducts,
       });
     }
 
     if (head === 'products') {
+      const q = (sp.get('q') ?? '').trim();
+      const status = sp.get('status');
+      const categoryId = sp.get('categoryId');
+      const where: Record<string, unknown> = {};
+      if (status && status !== 'ALL') where.status = status;
+      if (categoryId && categoryId !== 'ALL') where.categoryId = categoryId;
+      if (q) where.OR = [{ title: { contains: q } }, { code: { contains: q } }];
       const products = await db.product.findMany({
+        where,
         orderBy: { createdAt: 'desc' },
+        take: 500,
         include: { category: { select: { name: true, slug: true } }, _count: { select: { orderItems: true } } },
       });
       return ok({ products: products.map(mapProduct) });
@@ -126,16 +259,31 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
 
     if (head === 'orders') {
       const status = sp.get('status');
+      const type = sp.get('type');
       const q = (sp.get('q') ?? '').trim();
+      const from = sp.get('from');
+      const to = sp.get('to');
+      const limit = Math.min(Math.max(parseInt(sp.get('limit') ?? '100', 10) || 100, 1), 500);
       const where: Record<string, unknown> = {};
       if (status && status !== 'ALL') where.status = status;
+      if (type && type !== 'ALL') where.type = type;
+      if (from || to) {
+        const createdAt: Record<string, Date> = {};
+        if (from) createdAt.gte = new Date(from);
+        if (to) {
+          const dayAfterTo = new Date(to);
+          dayAfterTo.setDate(dayAfterTo.getDate() + 1);
+          createdAt.lt = dayAfterTo;
+        }
+        where.createdAt = createdAt;
+      }
       if (q) {
         where.OR = [{ orderNo: { contains: q } }, { user: { username: { contains: q } } }];
       }
       const orders = await db.order.findMany({
         where,
         orderBy: { createdAt: 'desc' },
-        take: 100,
+        take: limit,
         include: {
           user: { select: { username: true, email: true } },
           items: { include: { product: { select: { code: true } } } },
@@ -146,19 +294,62 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
 
     if (head === 'deposits') {
       const status = sp.get('status');
+      const q = (sp.get('q') ?? '').trim();
       const where: Record<string, unknown> = status && status !== 'ALL' ? { status } : {};
+      if (q) where.OR = [{ refNo: { contains: q } }, { user: { username: { contains: q } } }];
       const deposits = await db.deposit.findMany({
         where,
         orderBy: { createdAt: 'desc' },
-        take: 100,
+        take: 200,
         include: { user: { select: { username: true, email: true } } },
       });
       return ok({ deposits });
     }
 
+    if (head === 'users' && second) {
+      // รายละเอียดสมาชิก: ประวัติกระเป๋าเงิน + คำสั่งซื้อล่าสุด (สำหรับหน้าดูรายละเอียดหลังบ้าน)
+      const user = await db.user.findUnique({
+        where: { id: second },
+        include: {
+          wallet: true,
+          _count: { select: { orders: true, deposits: true } },
+        },
+      });
+      if (!user) return err('NOT_FOUND: ไม่พบสมาชิก', 404);
+      const [walletTx, recentOrders] = await Promise.all([
+        user.wallet
+          ? db.walletTransaction.findMany({ where: { walletId: user.wallet.id }, orderBy: { createdAt: 'desc' }, take: 20 })
+          : Promise.resolve([]),
+        db.order.findMany({
+          where: { userId: second },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+          include: { items: { select: { name: true } } },
+        }),
+      ]);
+      return ok({
+        user: {
+          id: user.id, username: user.username, email: user.email, role: user.role, status: user.status,
+          avatar: user.avatar, createdAt: user.createdAt, updatedAt: user.updatedAt,
+          walletBalance: user.wallet?.balance ?? 0, orderCount: user._count.orders, depositCount: user._count.deposits,
+        },
+        walletTx,
+        recentOrders,
+      });
+    }
+
     if (head === 'users') {
+      const q = (sp.get('q') ?? '').trim();
+      const role = sp.get('role');
+      const status = sp.get('status');
+      const where: Record<string, unknown> = {};
+      if (role && role !== 'ALL') where.role = role;
+      if (status && status !== 'ALL') where.status = status;
+      if (q) where.OR = [{ username: { contains: q } }, { email: { contains: q } }];
       const users = await db.user.findMany({
+        where,
         orderBy: { createdAt: 'desc' },
+        take: 300,
         include: { wallet: { select: { balance: true } }, _count: { select: { orders: true } } },
       });
       return ok({
@@ -178,11 +369,24 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
     }
 
     if (head === 'reviews') {
+      const approved = sp.get('approved');
+      const q = (sp.get('q') ?? '').trim();
+      const where: Record<string, unknown> = {};
+      if (approved === 'true') where.approved = true;
+      if (approved === 'false') where.approved = false;
+      if (q) where.OR = [{ name: { contains: q } }, { comment: { contains: q } }];
       const reviews = await db.review.findMany({
+        where,
         orderBy: { createdAt: 'desc' },
+        take: 200,
         include: { user: { select: { username: true } } },
       });
-      return ok({ reviews });
+      const [avg, total, pending] = await Promise.all([
+        db.review.aggregate({ where: { approved: true }, _avg: { rating: true } }),
+        db.review.count({ where: { approved: true } }),
+        db.review.count({ where: { approved: false } }),
+      ]);
+      return ok({ reviews, summary: { avgRating: avg._avg.rating ?? 0, approvedCount: total, pendingCount: pending } });
     }
 
     if (head === 'reset-requests') {
@@ -204,9 +408,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   try {
     await requireAdmin(req);
     const { slug } = await ctx.params;
-    const [head] = slug;
+    const [head, second] = slug;
 
-    if (head === 'products') {
+    if (head === 'products' && !second) {
       const body = productBody.parse(await req.json());
       const exists = await db.product.findUnique({ where: { code: body.code } });
       if (exists) return err('รหัสสินค้านี้มีอยู่แล้วในระบบ');
@@ -245,6 +449,98 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       return ok({ package: pack }, { status: 201 });
     }
 
+    // ===== ทำสำเนาสินค้า (duplicate) =====
+    if (head === 'products' && slug[1] && slug[2] === 'duplicate') {
+      const source = await db.product.findUnique({ where: { id: slug[1] }, include: { category: { select: { deliveryMode: true } } } });
+      if (!source) return err('NOT_FOUND: ไม่พบสินค้า', 404);
+      const code = `${source.code}-COPY-${Date.now().toString().slice(-4)}`;
+      const copy = await db.product.create({
+        data: {
+          code,
+          title: `${source.title} (สำเนา)`,
+          description: source.description,
+          categoryId: source.categoryId,
+          price: source.price,
+          stock: source.category.deliveryMode === 'ACCOUNT' ? 0 : source.stock,
+          privateDelivery: source.privateDelivery,
+          // Never duplicate saleable credentials: prevent the same game account being sold twice.
+          credentialStock: '[]',
+          images: source.images,
+          details: source.details,
+          status: 'HIDDEN',
+          featured: false,
+          soldCount: 0,
+        },
+      });
+      return ok({ product: mapProduct(copy) }, { status: 201 });
+    }
+
+    // ===== ดำเนินการหลายรายการพร้อมกัน (bulk) =====
+    if (head === 'orders' && second === 'bulk') {
+      const body = z
+        .object({
+          ids: z.array(z.string()).min(1).max(200),
+          status: z.enum(['PENDING_PAYMENT', 'REVIEWING', 'PROCESSING', 'COMPLETED', 'CANCELLED', 'REFUNDED']),
+        })
+        .parse(await req.json());
+      let done = 0;
+      const failed: string[] = [];
+      for (const id of body.ids) {
+        try {
+          await db.$transaction(async (tx) => { await applyOrderStatus(tx, id, body.status); });
+          done += 1;
+        } catch {
+          failed.push(id);
+        }
+      }
+      return ok({ success: true, done, failed });
+    }
+
+    if (head === 'deposits' && second === 'bulk') {
+      const body = z
+        .object({
+          ids: z.array(z.string()).min(1).max(200),
+          action: z.enum(['approve', 'reject']),
+          adminNote: z.string().max(300).optional(),
+        })
+        .parse(await req.json());
+      let done = 0;
+      const failed: string[] = [];
+      for (const id of body.ids) {
+        try {
+          await db.$transaction(async (tx) => { await applyDepositAction(tx, id, body.action, body.adminNote); });
+          done += 1;
+        } catch {
+          failed.push(id);
+        }
+      }
+      return ok({ success: true, done, failed });
+    }
+
+    if (head === 'products' && second === 'bulk') {
+      const body = z
+        .object({
+          ids: z.array(z.string()).min(1).max(200),
+          action: z.enum(['hide', 'show', 'featured', 'unfeatured', 'delete']),
+        })
+        .parse(await req.json());
+      let done = 0;
+      for (const id of body.ids) {
+        const product = await db.product.findUnique({ where: { id }, include: { _count: { select: { orderItems: true } } } });
+        if (!product) continue;
+        if (body.action === 'hide') await db.product.update({ where: { id }, data: { status: 'HIDDEN' } });
+        else if (body.action === 'show') await db.product.update({ where: { id }, data: { status: product.stock > 0 ? 'AVAILABLE' : 'SOLD' } });
+        else if (body.action === 'featured') await db.product.update({ where: { id }, data: { featured: true } });
+        else if (body.action === 'unfeatured') await db.product.update({ where: { id }, data: { featured: false } });
+        else if (body.action === 'delete') {
+          if (product._count.orderItems > 0) await db.product.update({ where: { id }, data: { status: 'HIDDEN' } });
+          else await db.product.delete({ where: { id } });
+        }
+        done += 1;
+      }
+      return ok({ success: true, done });
+    }
+
     return err('NOT_FOUND', 404);
   } catch (e) {
     return handleError(e);
@@ -263,39 +559,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ slug: str
         .object({ action: z.enum(['approve', 'reject']), adminNote: z.string().max(300).optional() })
         .parse(await req.json());
 
-      const result = await db.$transaction(async (tx) => {
-        const deposit = await tx.deposit.findUnique({ where: { id: second } });
-        if (!deposit) throw new Error('NOT_FOUND: ไม่พบคำขอเติมเงิน');
-        if (deposit.status !== 'PENDING') throw new Error('BAD_REQUEST: คำขอนี้ถูกตรวจสอบไปแล้ว ป้องกันการอนุมัติซ้ำ');
-
-        if (body.action === 'approve') {
-          const wallet = await tx.wallet.upsert({ where: { userId: deposit.userId }, create: { userId: deposit.userId }, update: {} });
-          const updated = await tx.wallet.update({
-            where: { id: wallet.id },
-            data: { balance: { increment: deposit.amount } },
-          });
-          await tx.walletTransaction.create({
-            data: {
-              refCode: makeRef('WT'),
-              walletId: wallet.id,
-              userId: deposit.userId,
-              type: 'TOPUP',
-              direction: 'IN',
-              amount: deposit.amount,
-              balanceAfter: updated.balance,
-              description: `เติมเงินสำเร็จ (${deposit.method === 'TRUEMONEY_WALLET' || deposit.method === 'TRUEMONEY_ANGPAO' ? 'TrueMoney Wallet' : 'โอนธนาคาร'}) ${deposit.refNo}`,
-            },
-          });
-          return tx.deposit.update({
-            where: { id: deposit.id },
-            data: { status: 'SUCCESS', adminNote: body.adminNote ?? null, reviewedAt: new Date() },
-          });
-        }
-        return tx.deposit.update({
-          where: { id: deposit.id },
-          data: { status: 'REJECTED', adminNote: body.adminNote ?? 'ไม่พบรายการชำระเงิน', reviewedAt: new Date() },
-        });
-      });
+      const result = await db.$transaction(async (tx) => applyDepositAction(tx, second, body.action, body.adminNote));
       return ok({ deposit: result });
     }
 
@@ -310,57 +574,11 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ slug: str
         .parse(await req.json());
 
       const result = await db.$transaction(async (tx) => {
-        const order = await tx.order.findUnique({ where: { id: second }, include: { items: true } });
-        if (!order) throw new Error('NOT_FOUND: ไม่พบคำสั่งซื้อ');
-
-        if (body.status && body.status !== order.status) {
-          // กรณียกเลิก/คืนเงิน: ถ้าชำระผ่านกระเป๋าและเดิมยังไม่ถูกยกเลิก → คืนเงินเข้ากระเป๋าอัตโนมัติ
-          const refundable = ['REVIEWING', 'PROCESSING', 'COMPLETED'].includes(order.status);
-          if ((body.status === 'CANCELLED' || body.status === 'REFUNDED') && refundable && order.paymentMethod === 'WALLET') {
-            const wallet = await tx.wallet.findUnique({ where: { userId: order.userId } });
-            if (wallet) {
-              const updated = await tx.wallet.update({ where: { id: wallet.id }, data: { balance: { increment: order.total } } });
-              await tx.walletTransaction.create({
-                data: {
-                  refCode: makeRef('WT'),
-                  walletId: wallet.id,
-                  userId: order.userId,
-                  type: 'REFUND',
-                  direction: 'IN',
-                  amount: order.total,
-                  balanceAfter: updated.balance,
-                  description: `คืนเงินคำสั่งซื้อ ${order.orderNo}`,
-                  orderId: order.id,
-                },
-              });
-            }
-          }
-          // คืนสินค้าไอดีกลับมาพร้อมขาย ถ้ายกเลิกก่อนจัดส่งสำเร็จ
-          if (body.status === 'CANCELLED' && order.type === 'GAME_ID' && order.status !== 'COMPLETED') {
-            for (const item of order.items) {
-              if (!item.productId) continue;
-              const product = await tx.product.findUnique({ where: { id: item.productId }, include: { category: { select: { deliveryMode: true } } } });
-              if (!product) continue;
-              if (product.category.deliveryMode === 'ACCOUNT' && item.deliveryInfo) {
-                const username = item.deliveryInfo.match(/User\s*:\s*(.*)/i)?.[1]?.trim();
-                const password = item.deliveryInfo.match(/Pass\s*:\s*(.*)/i)?.[1]?.trim();
-                if (username && password) {
-                  const inventory = parseJson<{ username: string; password: string }[]>(product.credentialStock, []);
-                  inventory.push({ username, password });
-                  await tx.product.update({ where: { id: product.id }, data: { credentialStock: JSON.stringify(inventory), stock: inventory.length, status: 'AVAILABLE', soldCount: { decrement: 1 } } });
-                }
-              } else {
-                await tx.product.update({ where: { id: product.id }, data: { stock: 1, status: 'AVAILABLE', soldCount: { decrement: 1 } } });
-              }
-            }
-          }
-        }
-
+        if (body.status) await applyOrderStatus(tx, second, body.status);
         const data: Record<string, unknown> = {};
-        if (body.status) data.status = body.status;
         if (body.adminNote !== undefined) data.adminNote = body.adminNote;
         const updated = await tx.order.update({
-          where: { id: order.id },
+          where: { id: second },
           data,
           include: { items: true },
         });

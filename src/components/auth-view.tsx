@@ -9,33 +9,35 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
-import { Loader2, LogIn, UserPlus, KeyRound, ShieldCheck, CheckCircle2, MailWarning } from 'lucide-react';
+import { Loader2, LogIn, UserPlus, KeyRound, ShieldCheck, CheckCircle2, MailWarning, Sparkles, LockKeyhole, Radio } from 'lucide-react';
 
 /** สลับหน้า auth — ถ้าอยู่ใน popup เปลี่ยนเนื้อหาในหน้าต่างเดิม ถ้าเป็นหน้าเต็มค่อยเปลี่ยน route */
 export function useGoAuth() {
   const popup = useApp((s) => s.popup);
   const setPopup = useApp((s) => s.setPopup);
   return (view: PopupKind) => {
-    if (popup) setPopup(view);
-    else navigate('/' + view);
+    if (popup) setPopup(null);
+    navigate('/' + view);
   };
 }
 
 function AuthLayout({
-  children, title, subtitle, icon: Icon, embedded,
+  children, title, subtitle, icon: Icon, embedded, mode = 'default',
 }: {
   children: React.ReactNode;
   title: string;
   subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
   embedded?: boolean;
+  mode?: 'default' | 'login';
 }) {
   const heading = (
     <div className="mb-6 text-center">
-      <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary glow-purple">
+      {mode === 'login' && <div className="auth-form-eyebrow"><span /> MEMBER ACCESS <b>01 / 03</b></div>}
+      <span className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary glow-purple ${mode === 'login' ? 'auth-form-icon' : ''}`}>
         <Icon className="h-7 w-7" />
       </span>
-      <h1 className="font-display text-2xl font-bold">{title}</h1>
+      <h1 className={`font-display text-2xl font-bold ${mode === 'login' ? 'auth-form-title' : ''}`}>{title}</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
     </div>
   );
@@ -57,14 +59,30 @@ function AuthLayout({
   }
 
   return (
-    <div className="page-enter relative min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10 gaming-grid">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" aria-hidden="true" />
-      <div className="relative w-full max-w-md">
-        <div className="gaming-card neon-ring p-7 md:p-8">
-          {heading}
-          {children}
+    <div className={`page-enter auth-stage relative min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10 gaming-grid ${mode === 'login' ? 'auth-stage-login' : ''}`}>
+      <div className="auth-stage-wash absolute inset-0" aria-hidden="true" />
+      <div className={mode === 'login' ? 'auth-login-layout' : 'relative w-full max-w-md'}>
+        {mode === 'login' && (
+          <aside className="auth-login-brand">
+            <div className="auth-login-logo"><span><ShieldCheck className="h-4 w-4" /></span><b>LRAPX <i>STORE</i></b><small>MEMBER PORTAL</small></div>
+            <div className="auth-login-orbit auth-login-orbit-one" aria-hidden="true" />
+            <div className="auth-login-orbit auth-login-orbit-two" aria-hidden="true" />
+            <div className="auth-login-hero-copy">
+              <p className="auth-login-kicker"><Sparkles className="h-3.5 w-3.5" /> YOUR NEXT LEVEL STARTS HERE</p>
+              <h2>WELCOME<br /><span>BACK.</span></h2>
+              <p className="auth-login-description">กลับเข้าสู่โลกของเกม<br />และจัดการทุกอย่างได้ในที่เดียว</p>
+            </div>
+            <div className="auth-login-security"><div className="auth-security-mark"><LockKeyhole className="h-4 w-4" /></div><span><b>PRIVATE PLAYER SPACE</b><small>บัญชีของคุณ · ปลอดภัยทุกการเข้าสู่ระบบ</small></span><Radio className="auth-security-radio h-4 w-4" /></div>
+            <div className="auth-login-brand-footer"><span>LRAPX / ACCESS PORTAL</span><span>EST. 2024</span></div>
+          </aside>
+        )}
+        <div className={mode === 'login' ? 'auth-login-form' : 'relative w-full'}>
+          <div className={`gaming-card neon-ring p-7 md:p-8 ${mode === 'login' ? 'auth-form-card' : ''}`}>
+            {heading}
+            {children}
+          </div>
+          {note}
         </div>
-        {note}
       </div>
     </div>
   );
@@ -105,7 +123,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout embedded={embedded} title="เข้าสู่ระบบ" subtitle="ใช้อีเมลหรือชื่อผู้ใช้เพื่อเข้าใช้งาน LrapX Store" icon={LogIn}>
+    <AuthLayout embedded={embedded} mode="login" title="เข้าสู่ระบบ" subtitle="ใช้อีเมลหรือชื่อผู้ใช้เพื่อเข้าใช้งาน LrapX Store" icon={LogIn}>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="lg-id">อีเมลหรือชื่อผู้ใช้</Label>
