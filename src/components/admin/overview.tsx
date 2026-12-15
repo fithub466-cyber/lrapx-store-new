@@ -105,13 +105,13 @@ export function OverviewTab({ goTab }: { goTab: (tab: string) => void }) {
         <div className="admin-hero-content">
           <div className="admin-hero-main">
             <div className="admin-hero-copy">
-              <div className="admin-hero-kicker"><span className="admin-hero-kicker-icon"><Sparkles className="h-3.5 w-3.5" /></span> LRAPX / MERCHANT CONTROL <span className="admin-hero-line" /></div>
-              <h2>วันนี้ร้านคุณ<br /><span>ไปได้ไกลแค่ไหน?</span></h2>
-              <p>สัญญาณสำคัญของร้าน รวมไว้ให้ตัดสินใจได้ไวขึ้น</p>
+              <div className="admin-hero-kicker"><span className="admin-hero-kicker-icon"><Sparkles className="h-3.5 w-3.5" /></span> LRAPX / MERCHANT INTELLIGENCE <span className="admin-hero-line" /></div>
+              <h2>คุมทุกจังหวะ<br /><span>ของร้านคุณ</span></h2>
+              <p>ยอดขาย งานสำคัญ และสินค้า — มองเห็นได้ในที่เดียว</p>
               <div className="admin-hero-meta"><span><CalendarDays className="h-3.5 w-3.5" /> {dateLabel || 'วันนี้'}</span><span className="admin-hero-meta-divider" /><span><Activity className="h-3.5 w-3.5" /> ข้อมูลสดจากระบบ</span></div>
             </div>
             <div className="admin-hero-actions">
-              <Button className="admin-hero-primary" onClick={() => goTab('orders')}><ReceiptText className="mr-2 h-4 w-4" /> เปิดออเดอร์ <ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <Button className="admin-hero-primary" onClick={() => goTab('orders')}><ReceiptText className="mr-2 h-4 w-4" /> ดูคำสั่งซื้อ <ArrowRight className="ml-2 h-4 w-4" /></Button>
               <Button variant="outline" className="admin-hero-secondary" onClick={load} disabled={loading}><RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> รีเฟรช</Button>
             </div>
           </div>
