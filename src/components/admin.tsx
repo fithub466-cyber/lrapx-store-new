@@ -1,18 +1,17 @@
 /** หลังบ้าน Admin: สถิติ, คำสั่งซื้อ, เติมเงิน, สินค้า, หมวดหมู่, สมาชิก, ตั้งค่าร้าน */
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { navigate } from '@/lib/router';
 import { useApp } from '@/lib/store';
-import { api, type Order, type Deposit, type AdminUserRow, type Product, type Category, type TopupPackage, type Settings } from '@/lib/client';
-import { formatTHB, formatDateTime, ORDER_STATUS, ORDER_TYPE, PAYMENT_METHOD } from '@/lib/format';
-import { SectionHeading, StatusBadge, DepositBadge, SafeImage, MultiImageUpload, SingleImageUpload, DepositChannelChip, TrumoneyLogo, KbankLogo } from '@/components/shared';
+import { api, type Order, type Deposit, type AdminUserRow, type AdminUserDetail, type Product, type Category, type TopupPackage, type Settings } from '@/lib/client';
+import { formatTHB, formatDateTime, ORDER_STATUS } from '@/lib/format';
+import { SafeImage, MultiImageUpload, SingleImageUpload } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
@@ -20,7 +19,15 @@ import {
   LayoutDashboard, ReceiptText, CircleDollarSign, Package, FolderTree, Users, Settings2,
   Search, TrendingUp, ShieldCheck, KeyRound, Plus, Pencil, Trash2, Loader2,
   MessageCircle, Phone, Mail, Clock, Landmark, Megaphone, Ban, CheckCircle2, XCircle, Zap,
+  MessageSquareText, Store, ExternalLink, PanelLeftClose, PanelLeftOpen,
+  Command, Palette, Bell, Sparkles, ChevronDown, Check, SearchCode, Gauge,
 } from 'lucide-react';
+import { OverviewTab as OverviewTabNew } from '@/components/admin/overview';
+import { OrdersTab as OrdersTabNew } from '@/components/admin/orders';
+import { DepositsTab as DepositsTabNew } from '@/components/admin/deposits';
+import { ReviewsTab } from '@/components/admin/reviews';
+import { CountBadge, SearchBox as AdminSearchBox, ExportCsvButton, BulkBar, RowCheckbox } from '@/components/admin/ui';
+import { AdminWorkspace } from '@/components/admin/workspace';
 
 export function AdminPage() {
   const { user, authLoading } = useApp();
@@ -52,438 +59,53 @@ export function AdminPage() {
 }
 
 function AdminDashboard() {
+  const [counts, setCounts] = useState({ deposits: 0, orders: 0, reviews: 0 });
   const sections = [
-    { value: 'overview', label: 'ภาพรวม', icon: LayoutDashboard },
-    { value: 'orders', label: 'คำสั่งซื้อ', icon: ReceiptText },
-    { value: 'deposits', label: 'เติมเงิน', icon: CircleDollarSign },
-    { value: 'products', label: 'สินค้า', icon: Package },
-    { value: 'packages', label: 'แพ็กเกจเกม', icon: Zap },
-    { value: 'categories', label: 'หมวดหมู่', icon: FolderTree },
-    { value: 'users', label: 'สมาชิก', icon: Users },
-    { value: 'settings', label: 'ตั้งค่าร้าน', icon: Settings2 },
-  ];
-  return (
-    <div className="lrapx-admin page-enter mx-auto max-w-[1440px] px-3 py-6 sm:px-5 md:px-7 md:py-9">
-      <header className="admin-heading mb-7">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.22em] text-[#9b91c9]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#9b91c9]" /> LRAPX STORE <span className="text-white/25">/</span> MANAGEMENT
-            </div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">จัดการร้านค้า</h1>
-            <p className="mt-1.5 text-sm text-[#92919d]">ศูนย์ควบคุมระบบร้านค้าและการให้บริการ</p>
-          </div>
-          <div className="admin-secure-note flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-xs text-[#b8b5c5]">
-            <ShieldCheck className="h-4 w-4 text-[#9b91c9]" /> สิทธิ์ผู้ดูแลระบบ
-          </div>
-        </div>
-      </header>
-      <Tabs defaultValue="overview" className="w-full">
-        <div className="admin-nav-shell mb-6">
-          <TabsList className="admin-nav-list">
-            {sections.map(({ value, label, icon: Icon }) => (
-              <TabsTrigger key={value} value={value} className="admin-nav-trigger">
-                <Icon className="h-4 w-4 shrink-0" /> <span>{label}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <TabsContent value="overview" className="admin-tab-content"><OverviewTab /></TabsContent>
-        <TabsContent value="orders" className="admin-tab-content"><OrdersTab /></TabsContent>
-        <TabsContent value="deposits" className="admin-tab-content"><DepositsTab /></TabsContent>
-        <TabsContent value="products" className="admin-tab-content"><ProductsTab /></TabsContent>
-        <TabsContent value="packages" className="admin-tab-content"><PackagesTab /></TabsContent>
-        <TabsContent value="categories" className="admin-tab-content"><CategoriesTab /></TabsContent>
-        <TabsContent value="users" className="admin-tab-content"><UsersTab /></TabsContent>
-        <TabsContent value="settings" className="admin-tab-content"><SettingsTab /></TabsContent>
-      </Tabs>
-    </div>
-  );
-}
-
-// ================= ภาพรวม =================
-
-function OverviewTab() {
-  const [data, setData] = useState<{
-    stats: { orderCount: number; userCount: number; productsAvailable: number; productsSold: number; depositPending: number; revenue: number; statuses: Record<string, number>; salesByDay: { day: string; total: number; count: number }[] };
-    recentOrders: (Order & { user?: { username: string } })[];
-  } | null>(null);
-
-  const load = () => api<typeof data>('/api/admin/stats', { silent: true }).then(setData).catch(() => {});
-  useEffect(() => { load(); }, []);
-
-  if (!data) return <div className="grid gap-4 md:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-28 rounded-2xl bg-secondary/30 animate-pulse" />)}</div>;
-
-  const { stats } = data;
-  const maxDay = Math.max(...stats.salesByDay.map((d) => d.total), 1);
-
-  const cards = [
-    { icon: TrendingUp, label: 'ยอดขายรวม (สำเร็จ)', value: formatTHB(stats.revenue), color: 'text-emerald-400 bg-emerald-500/15' },
-    { icon: ReceiptText, label: 'คำสั่งซื้อทั้งหมด', value: `${stats.orderCount} รายการ`, color: 'text-primary bg-primary/15' },
-    { icon: Users, label: 'สมาชิกทั้งหมด', value: `${stats.userCount} คน`, color: 'text-sky-400 bg-sky-500/15' },
-    { icon: CircleDollarSign, label: 'คำขอเติมเงินรอตรวจ', value: `${stats.depositPending} รายการ`, color: 'text-amber-400 bg-amber-500/15' },
-    { icon: Package, label: 'สินค้าพร้อมขาย', value: `${stats.productsAvailable} ชิ้น`, color: 'text-violet-300 bg-violet-500/15' },
-    { icon: CheckCircle2, label: 'สินค้าขายแล้ว', value: `${stats.productsSold} ชิ้น`, color: 'text-rose-300 bg-rose-500/15' },
+    { value: 'overview', label: 'ภาพรวม', icon: LayoutDashboard, group: 'หน้าหลัก' },
+    { value: 'orders', label: 'คำสั่งซื้อ', icon: ReceiptText, group: 'การขาย', count: counts.orders },
+    { value: 'deposits', label: 'เติมเงิน', icon: CircleDollarSign, group: 'การขาย', count: counts.deposits },
+    { value: 'products', label: 'สินค้า', icon: Package, group: 'แคตตาล็อก' },
+    { value: 'packages', label: 'แพ็กเกจเกม', icon: Zap, group: 'แคตตาล็อก' },
+    { value: 'categories', label: 'หมวดหมู่', icon: FolderTree, group: 'แคตตาล็อก' },
+    { value: 'users', label: 'สมาชิก', icon: Users, group: 'ดูแลลูกค้า' },
+    { value: 'reviews', label: 'รีวิว', icon: MessageSquareText, group: 'ดูแลลูกค้า', count: counts.reviews },
+    { value: 'settings', label: 'ตั้งค่าร้าน', icon: Settings2, group: 'ระบบ' },
   ];
 
-  return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((c, i) => (
-          <div key={i} className="gaming-card p-5 flex items-center gap-4">
-            <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${c.color}`}><c.icon className="h-6 w-6" /></span>
-            <div>
-              <div className="text-xs text-muted-foreground">{c.label}</div>
-              <div className="font-display text-xl font-bold mt-0.5">{c.value}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
-        <div className="gaming-card p-5">
-          <h3 className="font-display font-semibold mb-4">ยอดขาย 7 วันล่าสุด</h3>
-          <div className="flex items-end gap-2 h-40">
-            {stats.salesByDay.map((d) => (
-              <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5" title={`${d.day}: ${formatTHB(d.total)} (${d.count} รายการ)`}>
-                <div className="w-full rounded-t-lg bg-gradient-to-t from-violet-700 to-fuchsia-500 transition-all" style={{ height: `${Math.max((d.total / maxDay) * 100, 3)}%` }} />
-                <span className="text-[10px] text-muted-foreground">{d.day.slice(5)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="gaming-card p-5">
-          <h3 className="font-display font-semibold mb-4">สถานะคำสั่งซื้อทั้งหมด</h3>
-          <div className="grid grid-cols-2 gap-3">
-            {Object.keys(ORDER_STATUS).map((s) => (
-              <div key={s} className="flex items-center justify-between rounded-xl bg-secondary/40 px-4 py-2.5 text-sm">
-                <StatusBadge status={s} />
-                <span className="font-bold">{stats.statuses?.[s] ?? 0}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="gaming-card p-5">
-        <h3 className="font-display font-semibold mb-4">คำสั่งซื้อล่าสุด</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-muted-foreground border-b border-border">
-              <tr>
-                <th className="px-3 py-2 text-left font-medium">เลขคำสั่งซื้อ</th>
-                <th className="px-3 py-2 text-left font-medium">ลูกค้า</th>
-                <th className="px-3 py-2 text-left font-medium">รายการ</th>
-                <th className="px-3 py-2 text-right font-medium">ยอด</th>
-                <th className="px-3 py-2 text-center font-medium">สถานะ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {data.recentOrders.map((o) => (
-                <tr key={o.id}>
-                  <td className="px-3 py-2.5 font-mono text-xs text-[#f0b429]">{o.orderNo}</td>
-                  <td className="px-3 py-2.5">{o.user?.username}</td>
-                  <td className="px-3 py-2.5 max-w-64"><span className="line-clamp-1">{o.items.map((i) => i.name).join(', ')}</span></td>
-                  <td className="px-3 py-2.5 text-right price-gold">{formatTHB(o.total)}</td>
-                  <td className="px-3 py-2.5 text-center"><StatusBadge status={o.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ================= คำสั่งซื้อ =================
-
-function OrdersTab() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [status, setStatus] = useState('ALL');
-  const [q, setQ] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [edit, setEdit] = useState<Order | null>(null);
-  const [newStatus, setNewStatus] = useState('');
-  const [adminNote, setAdminNote] = useState('');
-  const [deliveryInfo, setDeliveryInfo] = useState('');
-  const [saving, setSaving] = useState(false);
-
-  const load = () => api<{ orders: Order[] }>(`/api/admin/orders?status=${status}&q=${encodeURIComponent(q)}`, { silent: true })
-    .then((d) => setOrders(d.orders)).finally(() => setLoading(false));
-  useEffect(() => { load(); }, [status]);
-
-  function openEdit(o: Order) {
-    setEdit(o);
-    setNewStatus(o.status);
-    setAdminNote(o.adminNote ?? '');
-    setDeliveryInfo('');
-  }
-
-  async function save() {
-    if (!edit) return;
-    setSaving(true);
-    try {
-      await api(`/api/admin/orders/${edit.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          status: newStatus !== edit.status ? newStatus : undefined,
-          adminNote,
-          ...(deliveryInfo.trim() ? { deliveryInfo: deliveryInfo.trim() } : {}),
-        }),
-      });
-      toast({ title: 'อัปเดตคำสั่งซื้อสำเร็จ' });
-      setEdit(null);
-      load();
-    } catch {
-      // toast จาก api()
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-56">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาเลขคำสั่งซื้อ/ชื่อลูกค้า แล้วกด Enter" className="pl-10 bg-secondary/60" onKeyDown={(e) => e.key === 'Enter' && load()} />
-        </div>
-        <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-52 bg-secondary/60"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">ทุกสถานะ</SelectItem>
-            {Object.keys(ORDER_STATUS).map((s) => <SelectItem key={s} value={s}>{ORDER_STATUS[s].label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="rounded-2xl border border-border overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-secondary/50 text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium">เลขคำสั่งซื้อ</th>
-                <th className="px-4 py-3 text-left font-medium">ลูกค้า</th>
-                <th className="px-4 py-3 text-left font-medium">รายการ</th>
-                <th className="px-4 py-3 text-right font-medium">ยอด</th>
-                <th className="px-4 py-3 text-left font-medium hidden lg:table-cell">ชำระผ่าน</th>
-                <th className="px-4 py-3 text-center font-medium">สถานะ</th>
-                <th className="px-4 py-3 text-right font-medium">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {loading ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">กำลังโหลด...</td></tr>
-              ) : orders.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">ไม่พบคำสั่งซื้อ</td></tr>
-              ) : (
-                orders.map((o) => (
-                  <tr key={o.id} className="hover:bg-secondary/30">
-                    <td className="px-4 py-3 font-mono text-xs text-[#f0b429]">{o.orderNo}</td>
-                    <td className="px-4 py-3">{o.user?.username}<div className="text-[11px] text-muted-foreground">{o.user?.email}</div></td>
-                    <td className="px-4 py-3 max-w-56"><span className="line-clamp-1">{o.items.map((i) => i.name).join(', ')}</span><span className="text-[11px] text-muted-foreground">{ORDER_TYPE[o.type]}</span></td>
-                    <td className="px-4 py-3 text-right price-gold whitespace-nowrap">{formatTHB(o.total)}</td>
-                    <td className="px-4 py-3 hidden lg:table-cell">{PAYMENT_METHOD[o.paymentMethod]}{o.slipImage && <a href={o.slipImage} target="_blank" rel="noreferrer" className="block text-[11px] text-primary underline">ดูสลิป</a>}</td>
-                    <td className="px-4 py-3 text-center"><StatusBadge status={o.status} /></td>
-                    <td className="px-4 py-3 text-right">
-                      <Button size="sm" variant="outline" onClick={() => openEdit(o)}><Pencil className="mr-1 h-3.5 w-3.5" /> จัดการ</Button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <Dialog open={!!edit} onOpenChange={(v) => !v && setEdit(null)}>
-        <DialogContent className="sm:max-w-lg bg-card border-border">
-          <DialogHeader>
-            <DialogTitle className="font-display">จัดการคำสั่งซื้อ {edit?.orderNo}</DialogTitle>
-            <DialogDescription>เปลี่ยนสถานะ ใส่ข้อความถึงลูกค้า และส่งข้อมูลการจัดส่ง (ลูกค้าเห็นเฉพาะของตัวเอง)</DialogDescription>
-          </DialogHeader>
-          {edit && (
-            <div className="space-y-4">
-              <div className="rounded-xl bg-secondary/40 p-4 text-sm space-y-1">
-                {edit.items.map((i) => (
-                  <div key={i.id} className="flex justify-between"><span className="line-clamp-1">{i.name}</span><span className="price-gold">{formatTHB(i.price)}</span></div>
-                ))}
-                <div className="flex justify-between border-t border-border pt-1.5 font-semibold"><span>รวม</span><span className="price-gold">{formatTHB(edit.total)}</span></div>
-                {edit.paymentMethod === 'WALLET' && <p className="text-xs text-muted-foreground">* ยกเลิก/คืนเงินระบบจะคืนยอดเข้ากระเป๋าลูกค้าอัตโนมัติ</p>}
-              </div>
-              {edit.contactInfo && (
-                <div className="rounded-xl border border-border bg-secondary/30 p-4 space-y-2">
-                  <Label>ข้อมูลลูกค้าสำหรับดำเนินการเติมเกม</Label>
-                  <div className="space-y-1 text-sm">
-                    {(() => {
-                      try {
-                        const info = JSON.parse(edit.contactInfo) as Record<string, unknown>;
-                        const labels: Record<string, string> = { playerId: 'Player ID', robloxUsername: 'Username Roblox', note: 'หมายเหตุ / วิธีรับบริการ' };
-                        const rows = Object.entries(info).filter(([key, value]) => value != null && value !== '' && !/pass(word)?|otp|token|secret/i.test(key));
-                        return rows.map(([key, value]) => (
-                          <div key={key} className="break-words">
-                            <span className="text-muted-foreground">{labels[key] ?? key}: </span>
-                            <span className="whitespace-pre-wrap">{String(value)}</span>
-                          </div>
-                        ));
-                      } catch {
-                        return <p className="whitespace-pre-wrap break-words">{edit.contactInfo}</p>;
-                      }
-                    })()}
-                  </div>
-                  <p className="text-xs text-muted-foreground">ข้อมูลส่วนนี้แสดงเฉพาะในหลังบ้านแอดมินที่ได้รับอนุญาต</p>
-                </div>
-              )}
-              <div className="space-y-1.5">
-                <Label>เปลี่ยนสถานะ</Label>
-              </div>
-              <div className="space-y-1.5">
-                <Label>เปลี่ยนสถานะ</Label>
-                <Select value={newStatus} onValueChange={setNewStatus}>
-                  <SelectTrigger className="bg-secondary/60"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {Object.keys(ORDER_STATUS).map((s) => <SelectItem key={s} value={s}>{ORDER_STATUS[s].label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label>ข้อความจากแอดมินถึงลูกค้า</Label>
-                <Textarea value={adminNote} onChange={(e) => setAdminNote(e.target.value)} placeholder="เช่น กำลังจัดเตรียมของ ขออภัยในความล่าช้า" className="bg-secondary/60" />
-              </div>
-              <div className="space-y-1.5">
-                <Label>ข้อมูลการส่งมอบ (เช่น ข้อมูลไอดี/โค้ด — ลูกค้าเห็นเฉพาะของตัวเอง)</Label>
-                <Textarea value={deliveryInfo} onChange={(e) => setDeliveryInfo(e.target.value)} placeholder="เช่น ไอดี: xxx / รหัสผ่าน: yyy (ควรส่งข้อมูลจริงทางช่องทางปลอดภัย)" className="bg-secondary/60" />
-              </div>
-              <Button className="w-full h-11 btn-neon bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white" onClick={save} disabled={saving}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} บันทึกการเปลี่ยนแปลง
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
-
-// ================= เติมเงิน =================
-
-function DepositsTab() {
-  const [deposits, setDeposits] = useState<Deposit[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [reject, setReject] = useState<Deposit | null>(null);
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [bankName, setBankName] = useState('');
-
-  const load = () => api<{ deposits: Deposit[] }>('/api/admin/deposits?status=ALL', { silent: true })
-    .then((d) => setDeposits(d.deposits)).finally(() => setLoading(false));
   useEffect(() => {
-    load();
-    api<{ settings: Record<string, string> }>('/api/data/settings', { silent: true })
-      .then((d) => setBankName(d.settings.bank_name ?? ''))
-      .catch(() => {});
+    const refreshCounts = () => {
+      Promise.all([
+        api<{ stats: { depositPending: number; pendingOrders: number } }>('/api/admin/stats', { silent: true }),
+        api<{ summary: { pendingCount: number } }>('/api/admin/reviews?approved=false', { silent: true }),
+      ]).then(([stats, reviews]) => setCounts({
+        deposits: stats.stats.depositPending,
+        orders: stats.stats.pendingOrders,
+        reviews: reviews.summary.pendingCount,
+      })).catch(() => {});
+    };
+    queueMicrotask(refreshCounts);
+    const timer = window.setInterval(refreshCounts, 60_000);
+    return () => window.clearInterval(timer);
   }, []);
 
-  async function approve(d: Deposit) {
-    setBusy(true);
-    try {
-      await api(`/api/admin/deposits/${d.id}`, { method: 'PATCH', body: JSON.stringify({ action: 'approve' }) });
-      toast({ title: `อนุมัติเติมเงิน ${formatTHB(d.amount)} สำเร็จ`, description: `เงินเข้ากระเป๋าของ ${d.user?.username} แล้ว` });
-      load();
-    } catch {
-      // toast จาก api()
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function doReject() {
-    if (!reject) return;
-    setBusy(true);
-    try {
-      await api(`/api/admin/deposits/${reject.id}`, { method: 'PATCH', body: JSON.stringify({ action: 'reject', adminNote: note.trim() || 'ไม่พบรายการชำระเงิน' }) });
-      toast({ title: 'ปฏิเสธคำขอเติมเงินแล้ว' });
-      setReject(null);
-      setNote('');
-      load();
-    } catch {
-      // toast จาก api()
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <div className="space-y-4">
-      <p className="text-xs text-muted-foreground">EasySlip ตรวจสลิปและยอดเงินก่อนสร้างคำขอแล้ว แต่แอดมินต้องตรวจสอบผู้รับและหลักฐานอีกครั้งก่อนกดอนุมัติ เงินจะเข้ากระเป๋าหลังอนุมัติเท่านั้น</p>
-      <div className="rounded-2xl border border-border overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-secondary/50 text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium">เลขอ้างอิง</th>
-                <th className="px-4 py-3 text-left font-medium">สมาชิก</th>
-                <th className="px-4 py-3 text-left font-medium">ช่องทาง</th>
-                <th className="px-4 py-3 text-right font-medium">จำนวน</th>
-                <th className="px-4 py-3 text-left font-medium">หลักฐาน</th>
-                <th className="px-4 py-3 text-center font-medium">สถานะ</th>
-                <th className="px-4 py-3 text-right font-medium">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {loading ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">กำลังโหลด...</td></tr>
-              ) : deposits.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">ไม่มีคำขอเติมเงิน</td></tr>
-              ) : (
-                deposits.map((d) => (
-                  <tr key={d.id} className="hover:bg-secondary/30">
-                    <td className="px-4 py-3 font-mono text-xs">{d.refNo}</td>
-                    <td className="px-4 py-3">{d.user?.username}<div className="text-[11px] text-muted-foreground">{d.user?.email}</div></td>
-                    <td className="px-4 py-3"><DepositChannelChip method={d.method} bankName={bankName} /></td>
-                    <td className="px-4 py-3 text-right price-gold">{formatTHB(d.amount)}</td>
-                    <td className="px-4 py-3 max-w-48">
-                      {d.angpaoLink && <a href={d.angpaoLink} target="_blank" rel="noreferrer" className="text-primary underline text-xs line-clamp-1">เปิดลิงก์อังเปา</a>}
-                      {d.slipImage && <a href={d.slipImage} target="_blank" rel="noreferrer" className="text-primary underline text-xs">ดูสลิป</a>}
-                    </td>
-                    <td className="px-4 py-3 text-center"><DepositBadge status={d.status} />{d.adminNote && <div className="mt-1 text-[11px] text-muted-foreground line-clamp-1">{d.adminNote}</div>}</td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      {d.status === 'PENDING' ? (
-                        <>
-                          <Button size="sm" className="mr-1.5 bg-emerald-600 hover:bg-emerald-500 text-white" disabled={busy} onClick={() => approve(d)}>
-                            <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> อนุมัติ
-                          </Button>
-                          <Button size="sm" variant="outline" className="border-destructive/40 text-rose-300 hover:bg-rose-500/10 hover:text-rose-300" disabled={busy} onClick={() => { setReject(d); setNote(''); }}>
-                            <XCircle className="mr-1 h-3.5 w-3.5" /> ปฏิเสธ
-                          </Button>
-                        </>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">ตรวจแล้ว {d.reviewedAt ? formatDateTime(d.reviewedAt) : ''}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <Dialog open={!!reject} onOpenChange={(v) => !v && setReject(null)}>
-        <DialogContent className="sm:max-w-md bg-card border-border">
-          <DialogHeader>
-            <DialogTitle className="font-display">ปฏิเสธคำขอ {reject?.refNo}</DialogTitle>
-            <DialogDescription>ระบุเหตุผลเพื่อแจ้งลูกค้า (ลูกค้าเห็นข้อความนี้)</DialogDescription>
-          </DialogHeader>
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="เช่น ยอดโอนไม่ตรง / สลิปไม่ชัด กรุณาส่งใหม่" className="bg-secondary/60" />
-          <Button className="w-full h-11 border-destructive/50 bg-destructive/20 text-rose-300 hover:bg-destructive/30" onClick={doReject} disabled={busy}>
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} ยืนยันปฏิเสธ
-          </Button>
-        </DialogContent>
-      </Dialog>
-    </div>
+    <AdminWorkspace
+      sections={sections}
+      renderActive={(active, setActive) => {
+        switch (active) {
+          case 'overview': return <OverviewTabNew goTab={setActive} />;
+          case 'orders': return <OrdersTabNew />;
+          case 'deposits': return <DepositsTabNew />;
+          case 'products': return <ProductsTab />;
+          case 'packages': return <PackagesTab />;
+          case 'categories': return <CategoriesTab />;
+          case 'users': return <UsersTab />;
+          case 'reviews': return <ReviewsTab />;
+          case 'settings': return <SettingsTab />;
+          default: return null;
+        }
+      }}
+    />
   );
 }
 
@@ -493,6 +115,9 @@ function ProductsTab() {
   const [products, setProducts] = useState<(Product & { _count?: { orderItems: number } })[]>([]);
   const [cats, setCats] = useState<Category[]>([]);
   const [filterCat, setFilterCat] = useState('ALL');
+  const [productQuery, setProductQuery] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState<'new' | 'edit' | null>(null);
   const [form, setForm] = useState({
@@ -573,26 +198,64 @@ function ProductsTab() {
     }
   }
 
+  const visibleProducts = products.filter((p) =>
+    (filterCat === 'ALL' || p.categoryId === filterCat)
+    && (!productQuery.trim() || `${p.code} ${p.title} ${p.category?.name ?? ''}`.toLowerCase().includes(productQuery.trim().toLowerCase())),
+  );
+
+  async function duplicateProduct(p: Product) {
+    try {
+      await api(`/api/admin/products/${p.id}/duplicate`, { method: 'POST', body: '{}' });
+      toast({ title: 'ทำสำเนาสินค้าแล้ว', description: 'สำเนาถูกตั้งเป็นซ่อน เพื่อให้ตรวจสอบก่อนเผยแพร่' });
+      load();
+    } catch { /* toast จาก api() */ }
+  }
+
+  async function runProductBulk(action: 'hide' | 'show' | 'featured' | 'unfeatured') {
+    if (selectedIds.size === 0) return;
+    setBulkBusy(true);
+    try {
+      const result = await api<{ done: number }>('/api/admin/products/bulk', {
+        method: 'POST', body: JSON.stringify({ ids: [...selectedIds], action }),
+      });
+      toast({ title: `ดำเนินการกับสินค้า ${result.done} รายการสำเร็จ` });
+      setSelectedIds(new Set());
+      load();
+    } catch { /* toast จาก api() */ }
+    finally { setBulkBusy(false); }
+  }
+
+  const toggleProduct = (id: string, checked: boolean) => setSelectedIds((previous) => {
+    const next = new Set(previous);
+    if (checked) next.add(id); else next.delete(id);
+    return next;
+  });
+  const allVisibleSelected = visibleProducts.length > 0 && visibleProducts.every((p) => selectedIds.has(p.id));
+  const csvRows = visibleProducts.map((p) => [p.code, p.title, p.category?.name ?? '', p.price, p.stock, p.status, p.soldCount]);
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">สินค้าที่เพิ่ม/แก้ไขจะแสดงในหน้าเว็บหลักของหมวดนั้นทันทีหลังกดบันทึก</p>
-        <div className="flex items-center gap-2">
-          <Select value={filterCat} onValueChange={setFilterCat}>
+      <div className="admin-card space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <AdminSearchBox value={productQuery} onChange={(value) => { setProductQuery(value); setSelectedIds(new Set()); }} placeholder="ค้นหารหัส / ชื่อสินค้า" />
+          <Select value={filterCat} onValueChange={(value) => { setFilterCat(value); setSelectedIds(new Set()); }}>
             <SelectTrigger className="w-56 bg-secondary/60" aria-label="กรองตามหมวดหมู่"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">ทุกหมวดหมู่</SelectItem>
               {cats.filter((c) => c.type === 'GAME_ID').map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
             </SelectContent>
           </Select>
+          <ExportCsvButton filename="products.csv" headers={['รหัส', 'ชื่อ', 'หมวด', 'ราคา', 'สต็อก', 'สถานะ', 'ขายแล้ว']} rows={csvRows} disabled={loading} />
           <Button className="btn-neon bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white" onClick={openNew}><Plus className="mr-1.5 h-4 w-4" /> เพิ่มสินค้าใหม่</Button>
         </div>
+        <p className="text-xs text-muted-foreground">พบ {visibleProducts.length} รายการ · เพิ่ม/แก้ไขจะแสดงบนเว็บหลักทันที · ทำสำเนาแล้วสำเนาจะถูกซ่อนเพื่อให้ตรวจสอบก่อนเผยแพร่</p>
       </div>
       <div className="rounded-2xl border border-border overflow-hidden">
         <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
           <table className="w-full text-sm">
             <thead className="bg-secondary/50 text-muted-foreground sticky top-0">
               <tr>
+                <th className="w-10 px-3 py-3"><RowCheckbox checked={allVisibleSelected} onChange={(checked) => setSelectedIds(checked ? new Set(visibleProducts.map((p) => p.id)) : new Set())} label="เลือกสินค้าทั้งหมด" /></th>
                 <th className="px-4 py-3 text-left font-medium">รหัส</th>
                 <th className="px-4 py-3 text-left font-medium">ภาพ</th>
                 <th className="px-4 py-3 text-left font-medium">ชื่อสินค้า</th>
@@ -605,12 +268,13 @@ function ProductsTab() {
             </thead>
             <tbody className="divide-y divide-border">
               {loading ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">กำลังโหลด...</td></tr>
-              ) : products.filter((p) => filterCat === 'ALL' || p.categoryId === filterCat).length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">ยังไม่มีสินค้าในหมวดนี้ — กด "เพิ่มสินค้าใหม่" เพื่อเริ่ม</td></tr>
+                <tr><td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">กำลังโหลด...</td></tr>
+              ) : visibleProducts.length === 0 ? (
+                <tr><td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">ไม่พบสินค้า — ลองปรับคำค้นหาหรือตัวกรอง</td></tr>
               ) : (
-                products.filter((p) => filterCat === 'ALL' || p.categoryId === filterCat).map((p) => (
+                visibleProducts.map((p) => (
                   <tr key={p.id} className="hover:bg-secondary/30">
+                    <td className="px-3 py-3"><RowCheckbox checked={selectedIds.has(p.id)} onChange={(checked) => toggleProduct(p.id, checked)} label={`เลือก ${p.title}`} /></td>
                     <td className="px-4 py-3 font-mono text-xs">{p.code}</td>
                     <td className="px-4 py-3"><SafeImage src={p.images[0]} alt={p.title} className="h-10 w-14 rounded object-cover border border-border" /></td>
                     <td className="px-4 py-3 max-w-56"><span className="line-clamp-1">{p.title}</span>{p.featured && <span className="text-[10px] text-[#f0b429]">แนะนำ</span>}</td>
@@ -620,6 +284,7 @@ function ProductsTab() {
                     <td className="px-4 py-3 text-center">{p.status === 'SOLD' || p.stock <= 0 ? <span className="rounded-full border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-300">หมดสต็อก</span> : p.status === 'HIDDEN' ? <span className="text-xs text-zinc-400">ซ่อน</span> : <span className="text-xs text-emerald-300">พร้อมขาย</span>}</td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <Button size="sm" variant="outline" className="mr-1.5" onClick={() => openEdit(p)}><Pencil className="mr-1 h-3.5 w-3.5" /> แก้ไข</Button>
+                      <Button size="sm" variant="outline" className="mr-1.5" onClick={() => duplicateProduct(p)}>ทำสำเนา</Button>
                       <Button size="sm" variant="outline" className="border-destructive/40 text-rose-300 hover:bg-rose-500/10 hover:text-rose-300" onClick={() => remove(p)}><Trash2 className="mr-1 h-3.5 w-3.5" /> ลบ</Button>
                     </td>
                   </tr>
@@ -629,6 +294,12 @@ function ProductsTab() {
           </table>
         </div>
       </div>
+      <BulkBar count={selectedIds.size} onClear={() => setSelectedIds(new Set())}>
+        <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => runProductBulk('show')}>แสดง</Button>
+        <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => runProductBulk('hide')}>ซ่อน</Button>
+        <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => runProductBulk('featured')}>ตั้งแนะนำ</Button>
+        <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => runProductBulk('unfeatured')}>ยกเลิกแนะนำ</Button>
+      </BulkBar>
 
       <Dialog open={!!dialog} onOpenChange={(v) => !v && setDialog(null)}>
         <DialogContent className="sm:max-w-2xl bg-card border-border max-h-[90vh] overflow-y-auto">
@@ -714,7 +385,7 @@ function PackagesTab() {
       .then((d) => setPkgs(d.packages))
       .catch(() => setPkgs([]));
   };
-  useEffect(() => { loadPkgs(); }, [catId]);
+  useEffect(() => { queueMicrotask(loadPkgs); }, [catId]);
 
   function openNew() {
     setForm({ id: '', name: '', amount: '', price: '', badge: '', sortOrder: String(pkgs.length), active: true });
@@ -887,7 +558,7 @@ function CategoriesTab() {
       if (dialog === 'new') await api('/api/admin/categories', { method: 'POST', body });
       else await api(`/api/admin/categories/${form.id}`, { method: 'PATCH', body });
       toast({ title: dialog === 'new' ? 'เพิ่มหมวดหมู่สำเร็จ' : 'บันทึกหมวดหมู่สำเร็จ', description: 'เว็บหน้าหลักจะแสดงหมวดนี้ทันที (ปิดใช้งาน = ซ่อน)' });
-      setDialog(false);
+      setDialog(null);
       load();
     } catch {
       // toast จาก api()
@@ -1036,6 +707,10 @@ function CategoriesTab() {
 function UsersTab() {
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [resets, setResets] = useState<{ id: string; code: string; expiresAt: string; user: { username: string; email: string } }[]>([]);
+  const [userQuery, setUserQuery] = useState('');
+  const [userFilter, setUserFilter] = useState('ALL');
+  const [userDetail, setUserDetail] = useState<AdminUserDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [adjust, setAdjust] = useState<AdminUserRow | null>(null);
   const [amount, setAmount] = useState('');
@@ -1052,6 +727,18 @@ function UsersTab() {
     setResets(r.requests);
   }).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
+  const filteredUsers = users.filter((u) =>
+    (userFilter === 'ALL' || u.status === userFilter)
+    && (!userQuery.trim() || `${u.username} ${u.email}`.toLowerCase().includes(userQuery.trim().toLowerCase())),
+  );
+  const userCsvRows = filteredUsers.map((u) => [u.username, u.email, u.role, u.status, u.walletBalance, u.orderCount, formatDateTime(u.createdAt)]);
+
+  async function openUserDetail(u: AdminUserRow) {
+    setDetailLoading(true);
+    try { setUserDetail(await api<AdminUserDetail>(`/api/admin/users/${u.id}`, { silent: true })); }
+    catch { /* toast handled by caller if needed */ }
+    finally { setDetailLoading(false); }
+  }
 
   async function patch(id: string, body: Record<string, unknown>, msg: string) {
     setBusy(true);
@@ -1085,6 +772,15 @@ function UsersTab() {
         </div>
       )}
 
+      <div className="admin-card flex flex-wrap items-center gap-2">
+        <AdminSearchBox value={userQuery} onChange={setUserQuery} placeholder="ค้นหาชื่อสมาชิก / อีเมล" />
+        <Select value={userFilter} onValueChange={setUserFilter}>
+          <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectItem value="ALL">ทุกสถานะ</SelectItem><SelectItem value="ACTIVE">ปกติ</SelectItem><SelectItem value="BANNED">ถูกระงับ</SelectItem></SelectContent>
+        </Select>
+        <ExportCsvButton filename="members.csv" headers={['ชื่อสมาชิก', 'อีเมล', 'สิทธิ์', 'สถานะ', 'ยอดกระเป๋า', 'คำสั่งซื้อ', 'สมัครเมื่อ']} rows={userCsvRows} disabled={loading} />
+        <span className="text-xs text-muted-foreground">{filteredUsers.length} สมาชิก</span>
+      </div>
       <div className="rounded-2xl border border-border overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -1101,11 +797,13 @@ function UsersTab() {
             <tbody className="divide-y divide-border">
               {loading ? (
                 <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">กำลังโหลด...</td></tr>
+              ) : filteredUsers.length === 0 ? (
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">ไม่พบสมาชิกที่ตรงกับคำค้นหา</td></tr>
               ) : (
-                users.map((u) => (
+                filteredUsers.map((u) => (
                   <tr key={u.id} className="hover:bg-secondary/30">
                     <td className="px-4 py-3">
-                      <div className="font-medium">{u.username} {u.role === 'ADMIN' && <span className="ml-1 rounded bg-[#f0b429]/15 border border-[#f0b429]/40 px-1.5 py-0.5 text-[10px] text-[#f0b429]">ADMIN</span>}</div>
+                      <button type="button" className="text-left font-medium hover:text-primary" onClick={() => openUserDetail(u)}>{u.username} {u.role === 'ADMIN' && <span className="ml-1 rounded bg-[#f0b429]/15 border border-[#f0b429]/40 px-1.5 py-0.5 text-[10px] text-[#f0b429]">ADMIN</span>}</button>
                       <div className="text-[11px] text-muted-foreground">{u.email}</div>
                     </td>
                     <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">{formatDateTime(u.createdAt)}</td>
@@ -1176,6 +874,32 @@ function UsersTab() {
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} บันทึกรหัสผ่านใหม่
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!userDetail || detailLoading} onOpenChange={(v) => !v && setUserDetail(null)}>
+        <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-display">รายละเอียดสมาชิก {userDetail?.user.username ?? ''}</DialogTitle>
+            <DialogDescription>ประวัติคำสั่งซื้อและธุรกรรมกระเป๋าเงินสำหรับตรวจสอบการให้บริการ</DialogDescription>
+          </DialogHeader>
+          {detailLoading ? <div className="h-40 animate-pulse rounded-xl bg-secondary/40" /> : userDetail && (
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl bg-secondary/40 p-3"><p className="text-xs text-muted-foreground">ยอดกระเป๋า</p><p className="mt-1 font-bold text-primary">{formatTHB(userDetail.user.walletBalance)}</p></div>
+                <div className="rounded-xl bg-secondary/40 p-3"><p className="text-xs text-muted-foreground">คำสั่งซื้อทั้งหมด</p><p className="mt-1 font-bold">{userDetail.user.orderCount}</p></div>
+                <div className="rounded-xl bg-secondary/40 p-3"><p className="text-xs text-muted-foreground">คำขอเติมเงินทั้งหมด</p><p className="mt-1 font-bold">{userDetail.user.depositCount}</p></div>
+              </div>
+              <div>
+                <h3 className="mb-2 text-sm font-semibold">คำสั่งซื้อล่าสุด</h3>
+                {userDetail.recentOrders.length ? <div className="space-y-2">{userDetail.recentOrders.map((o) => <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm"><span><span className="font-mono text-primary">{o.orderNo}</span><span className="ml-2 text-muted-foreground">{o.items.map((i) => i.name).join(', ')}</span></span><span className="text-right"><span className="block font-semibold">{formatTHB(o.total)}</span><span className="text-xs text-muted-foreground">{ORDER_STATUS[o.status]?.label ?? o.status}</span></span></div>)}</div> : <p className="text-xs text-muted-foreground">ยังไม่มีคำสั่งซื้อ</p>}
+              </div>
+              <div>
+                <h3 className="mb-2 text-sm font-semibold">ธุรกรรมกระเป๋าเงินล่าสุด</h3>
+                {userDetail.walletTx.length ? <div className="max-h-56 space-y-2 overflow-y-auto">{userDetail.walletTx.map((tx) => <div key={tx.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-secondary/30 px-3 py-2 text-sm"><span><span className="block font-medium">{tx.description}</span><span className="text-[11px] text-muted-foreground">{tx.refCode} · {formatDateTime(tx.createdAt)}</span></span><span className={`font-semibold ${tx.direction === 'IN' ? 'text-emerald-300' : 'text-rose-300'}`}>{tx.direction === 'IN' ? '+' : '−'}{formatTHB(tx.amount)}<span className="block text-right text-[10px] font-normal text-muted-foreground">คงเหลือ {formatTHB(tx.balanceAfter)}</span></span></div>)}</div> : <p className="text-xs text-muted-foreground">ยังไม่มีธุรกรรมในกระเป๋า</p>}
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

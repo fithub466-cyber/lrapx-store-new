@@ -218,7 +218,7 @@ function UserMenu() {
 }
 
 function SidebarDrawer({ currentPath }: { currentPath: string }) {
-  const { user, sidebarOpen, setSidebarOpen, refresh, setPopup } = useApp();
+  const { user, sidebarOpen, setSidebarOpen, setUser, refresh, setPopup } = useApp();
   const [settings, setSettings] = useState<Record<string, string>>({});
 
   useEffect(() => {
