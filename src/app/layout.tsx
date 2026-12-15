@@ -1,4 +1,10 @@
 import type { Metadata } from "next";
+import "@fontsource/kanit/400.css";
+import "@fontsource/kanit/500.css";
+import "@fontsource/kanit/600.css";
+import "@fontsource/kanit/700.css";
+import "@fontsource/oxanium/600.css";
+import "@fontsource/oxanium/700.css";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteImageEffects } from "@/components/site-image-effects";
