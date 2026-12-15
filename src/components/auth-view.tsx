@@ -16,8 +16,8 @@ export function useGoAuth() {
   const popup = useApp((s) => s.popup);
   const setPopup = useApp((s) => s.setPopup);
   return (view: PopupKind) => {
-    if (popup) setPopup(view);
-    else navigate('/' + view);
+    if (popup) setPopup(null);
+    navigate('/' + view);
   };
 }
 

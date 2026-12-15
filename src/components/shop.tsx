@@ -176,7 +176,7 @@ export function ProductListPage({ slug, gameName }: { slug: string; gameName?: s
 // ================= หน้ารายละเอียดสินค้า =================
 
 export function ProductDetailPage({ id }: { id: string }) {
-  const { user, refresh, setPopup } = useApp();
+  const { user, refresh } = useApp();
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -234,7 +234,7 @@ export function ProductDetailPage({ id }: { id: string }) {
   function buy() {
     if (!user) {
       toast({ title: 'กรุณาเข้าสู่ระบบก่อนซื้อสินค้า', description: 'สมัครสมาชิกได้ฟรีภายในไม่กี่วินาที' });
-      setPopup('login');
+      navigate('/login');
       return;
     }
     setDialogOpen(true);
