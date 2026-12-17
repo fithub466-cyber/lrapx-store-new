@@ -89,7 +89,7 @@ export function HomePage() {
   return (
     <div ref={homeRef} className="lrapx-home-page">
       <div className="home-artwork" aria-hidden="true" />
-      <Hero settings={settings} />
+      <Hero settings={settings} loading={loading} />
       <TrustBar stats={stats} loading={loading} />
 
       {/* หมวดหมู่จากร้านของเรา จัดรวมให้เลือกได้จากจุดเดียว */}
@@ -223,7 +223,9 @@ function MarqueeProductCard({ p }: { p: Product }) {
   );
 }
 
-function Hero({ settings }: { settings: Record<string, string> }) {
+function Hero({ settings, loading }: { settings: Record<string, string>; loading: boolean }) {
+  const image = settings.hero_background_image || '/images/hero-banner.png';
+  const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
 
   return (
     <section className="home-hero relative w-full bg-transparent pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-11 lg:pb-12">
@@ -248,13 +250,30 @@ function Hero({ settings }: { settings: Record<string, string> }) {
             </a>
           </div>
         )}
-        <div className="store-cosmic-banner shine-sweep shine-target-hero">
-          <img className="store-cosmic-background" src="/images/cosmic-store-banner.png" alt="" fetchPriority="high" />
-          <span className="shine-sweep-overlay" aria-hidden="true" />
-          <div className="store-cosmic-content">
-            <img className="store-cosmic-logo" src="/images/lrapx-new-logo.png" alt="" />
-            <div><p className="store-cosmic-kicker">YOUR GAMING STORE</p><h1>LRAPX STORE</h1><p className="store-cosmic-caption">GAME ID <span>✦</span> TOP UP</p></div>
+        <div
+          className="relative mx-auto w-full overflow-hidden rounded-[18px] bg-transparent sm:rounded-[26px]"
+          style={{ aspectRatio: imageAspectRatio ? imageAspectRatio * 1.3 : '100 / 27' }}
+        >
+        {!loading && (
+          <div className="shine-sweep shine-target-hero absolute inset-0 overflow-hidden rounded-[18px] sm:rounded-[26px]" style={{ borderRadius: 18, clipPath: "inset(0 round 18px)" }}>
+            <span className="shine-sweep-overlay" aria-hidden="true" />
+            <img
+              key={image}
+              src={image}
+              alt="LrapX Store"
+              className="home-hero-image absolute inset-0 h-full w-full object-cover"
+              style={{ borderRadius: 18, clipPath: "inset(0 round 18px)" }}
+              onLoad={(event) => {
+                const { naturalWidth, naturalHeight } = event.currentTarget;
+                if (naturalWidth > 0 && naturalHeight > 0) {
+                  setImageAspectRatio(naturalWidth / naturalHeight);
+                }
+              }}
+              fetchPriority="high"
+              decoding="async"
+            />
           </div>
+        )}
         </div>
       </div>
     </section>
