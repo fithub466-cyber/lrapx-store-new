@@ -619,3 +619,11 @@ html.lrapx-route-leaving main {
   .store-title-fill::before { animation: none; }
   .store-title-fill::after { animation: none; transform: translateY(110%); }
 }
+
+/* Compact catalog shelves, using the store's own category and product artwork. */
+.store-catalog-section .store-section-heading { padding-bottom: 14px; border-bottom: 1px solid rgba(255, 140, 153, .13); }
+.store-catalog-section .store-product-card { border: 1px solid rgba(255, 130, 145, .16); background: linear-gradient(160deg, rgba(38, 12, 18, .95), rgba(12, 7, 10, .97)); }
+.store-catalog-section .store-product-card:hover { border-color: rgba(255, 110, 130, .48); }
+.store-catalog-section .store-product-card > div:last-child { padding: 12px; gap: 8px; }
+.store-catalog-section .store-product-card .price-gold { color: #ffb1b9; }
+.store-catalog-section .store-product-card button { min-width: 0; }

@@ -18,6 +18,7 @@ export function HomePage() {
   const [bought, setBought] = useState<Product[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
+  const [categoryProducts, setCategoryProducts] = useState<Record<string, Product[]>>({});
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [stats, setStats] = useState({ users: 0, products: 0, stock: 0, sold: 0 });
 
@@ -41,6 +42,20 @@ export function HomePage() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  // Product shelves follow the store's existing categories; no external catalog is copied.
+  useEffect(() => {
+    let cancelled = false;
+    const productCategories = categories.filter((category) => category.type === 'GAME_ID');
+    Promise.allSettled(productCategories.map(async (category) => {
+      const result = await api<{ products: Product[] }>(`/api/data/products?category=${encodeURIComponent(category.slug)}&limit=6`, { silent: true });
+      return [category.id, result.products] as const;
+    })).then((results) => {
+      if (cancelled) return;
+      setCategoryProducts(Object.fromEntries(results.filter((result) => result.status === 'fulfilled').map((result) => result.value)));
+    });
+    return () => { cancelled = true; };
+  }, [categories]);
 
   // Reveal individual pieces just before they enter the viewport, never whole sections.
   useEffect(() => {
@@ -68,10 +83,8 @@ export function HomePage() {
       observer.disconnect();
       items.forEach((item) => item.classList.remove('motion-pending'));
     };
-  }, [loading]);
+  }, [loading, categoryProducts]);
 
-  const idCategories = categories.filter((c) => c.type === 'GAME_ID');
-  const topupCategories = categories.filter((c) => c.type === 'TOPUP');
 
   return (
     <div ref={homeRef} className="lrapx-home-page">
@@ -79,43 +92,31 @@ export function HomePage() {
       <Hero settings={settings} loading={loading} />
       <TrustBar stats={stats} loading={loading} />
 
-      {/* หมวดหมู่ที่ 1: ไอดีเกม */}
-      <section className="mx-auto max-w-7xl px-4 py-12 md:px-6">
-        <SectionHeading
-          icon={Gamepad2}
-          title={settings.home_id_title || "หมวดหมู่ไอดีเกม"}
-          subtitle={settings.home_id_subtitle || "ไอดีสำเร็จรูปพร้อมขาย ตรวจสอบทุกไอดีก่อนส่งมอบ"}
-          action={
-            <Button variant="outline" size="sm" onClick={() => navigate('/game-ids')} className="border-primary/40 text-primary hover:bg-primary/10">
-              ดูทั้งหมด <ChevronRight className="ml-1 h-4 w-4" />
-            </Button>
-          }
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {(loading ? [{}, {}] : idCategories).map((c, i) => (
-            <CategoryBanner key={i} cat={c as Category} loading={loading} href={`/game-ids/${(c as Category).slug}`} />
+      {/* หมวดหมู่จากร้านของเรา จัดรวมให้เลือกได้จากจุดเดียว */}
+      <section className="store-catalog-section mx-auto max-w-7xl px-4 py-10 md:px-6">
+        <SectionHeading icon={Gamepad2} title="หมวดหมู่แนะนำ" subtitle="เลือกหมวดที่ต้องการ แล้วค้นหาสินค้าของคุณ" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {loading ? Array.from({ length: 3 }, (_, i) => <CategoryBanner key={i} loading href="/game-ids" />) : categories.map((category) => (
+            category.type === 'TOPUP'
+              ? <TopupServiceCard key={category.id} cat={category} loading={false} />
+              : <CategoryBanner key={category.id} cat={category} loading={false} href={`/game-ids/${category.slug}`} />
           ))}
         </div>
       </section>
 
-      {/* หมวดหมู่ที่ 2: เติมเกม — มีหมวดหมู่ย่อยเหมือนไอดีเกม ไม่รวมแพ็กเกจมาโชว์ */}
-      <section className="mx-auto max-w-7xl px-4 py-12 md:px-6">
-        <SectionHeading
-          icon={Zap}
-          title={settings.home_topup_title || "หมวดหมู่เติมเกม"}
-          subtitle={settings.home_topup_subtitle || "เลือกหมวดย่อยที่ต้องการ — เติมเพชร FF, Robux และ Gift Game Pass"}
-          action={
-            <Button variant="outline" size="sm" onClick={() => navigate('/topup')} className="border-primary/40 text-primary hover:bg-primary/10">
+      {/* แสดงสินค้าจริงแยกตามหมวดไอดีเกม ไม่เปลี่ยนข้อมูลหลังบ้าน */}
+      {categories.filter((category) => category.type === 'GAME_ID' && categoryProducts[category.id]?.length).map((category) => (
+        <section key={category.id} className="store-catalog-section mx-auto max-w-7xl px-4 py-10 md:px-6">
+          <SectionHeading icon={ShoppingBag} title={`หมวดหมู่ : ${category.name}`} action={
+            <Button variant="outline" size="sm" onClick={() => navigate(`/game-ids/${category.slug}`)} className="border-primary/40 text-primary hover:bg-primary/10">
               ดูทั้งหมด <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
-          }
-        />
-        <div className="grid gap-4 sm:grid-cols-3">
-          {(loading ? [{}, {}, {}] : topupCategories).map((c, i) => (
-            <TopupServiceCard key={i} cat={c as Category} loading={loading} />
-          ))}
-        </div>
-      </section>
+          } />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 md:gap-4">
+            {categoryProducts[category.id].map((product) => <ProductCard key={product.id} product={product} />)}
+          </div>
+        </section>
+      ))}
 
       {/* รีวิวจากลูกค้า + สินค้าที่มีคนซื้อ — เลื่อนไปข้าง ๆ เรื่อย ๆ วนไม่สิ้นสุด */}
       <section className="relative py-12 border-y border-border bg-black/30">
