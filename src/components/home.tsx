@@ -229,12 +229,12 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
 
   return (
     <section className="home-hero relative w-full bg-transparent pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-11 lg:pb-12">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto w-[90%] max-w-5xl">
         {settings.hero_corner_image && (
           <div
             className="relative z-20 mb-[-14px] ml-0 h-auto max-w-full sm:mb-[-20px]"
             style={{
-              width: (Math.min(100, Math.max(10, Number(settings.hero_corner_width) || 38))) + '%',
+              width: (Math.min(100, Math.max(10, Number(settings.hero_corner_width) || 38)) * 0.8) + '%',
               maxWidth: 620,
               transform: 'translateY(' + Math.min(300, Math.max(-300, Number(settings.hero_corner_offset_y) || 0)) + 'px)',
             }}
@@ -251,7 +251,7 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
           </div>
         )}
         <div
-          className="relative mx-auto w-[calc(100%+24px)] overflow-hidden rounded-[18px] bg-transparent sm:w-[calc(100%+32px)] sm:rounded-[26px]"
+          className="relative mx-auto w-full overflow-hidden rounded-[18px] bg-transparent sm:rounded-[26px]"
           style={{ aspectRatio: imageAspectRatio ?? '100 / 35' }}
         >
         {!loading && (
