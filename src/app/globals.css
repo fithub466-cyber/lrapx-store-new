@@ -514,7 +514,7 @@ html.lrapx-route-leaving main {
   .lrapx-home-page > section.motion-pending { opacity: 1; transform: none; }
 }
 
-/* Full artwork stays intact so there are no visible seams during the opening. */
+/* Individual card cutouts animate over a clean background plate, without rectangular strips. */
 .lrapx-home-page { isolation: isolate; background: #080808; }
 .home-artwork {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -522,16 +522,26 @@ html.lrapx-route-leaving main {
 }
 .home-artwork::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .22); }
 .lrapx-home-page > section { position: relative; z-index: 1; }
-.store-intro {
-  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
-  background: #080808 url('/images/store-motion-background.jpg') center / cover no-repeat;
-}
+.store-intro { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; background: #080808; }
+.store-intro-frame { position: absolute; left: 50%; top: 50%; width: max(100vw, 55.5vh); aspect-ratio: 752 / 1355; transform: translate(-50%, -50%); }
+.store-intro-plate, .store-card-row { position: absolute; inset: 0; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+.store-intro-plate { background-image: url('/images/store-motion-base.jpg'); }
+.store-card-row { filter: drop-shadow(0 8px 12px rgba(0,0,0,.65)); }
+.store-card-row-1 { background-image: url('/images/store-row-1.png'); }
+.store-card-row-2 { background-image: url('/images/store-row-2.png'); }
+.store-card-row-3 { background-image: url('/images/store-row-3.png'); }
 @media (prefers-reduced-motion: no-preference) {
-  .store-intro { animation: store-intro-out 1.2s 1.1s ease-in-out both; }
-  .store-entering header, .store-entering footer { animation: store-content-in 1s 1.65s ease both; }
-  .store-entering .lrapx-home-page > section:not(.motion-pending):not(.motion-visible) { animation: store-content-in 1.1s 1.75s cubic-bezier(.22,1,.36,1) both; }
+  .store-card-row-1 { animation: cards-left 1.7s .35s cubic-bezier(.16,1,.3,1) both; }
+  .store-card-row-2 { animation: cards-right 1.7s .58s cubic-bezier(.16,1,.3,1) both; }
+  .store-card-row-3 { animation: cards-bottom 1.7s .81s cubic-bezier(.16,1,.3,1) both; }
+  .store-intro { animation: store-intro-out 1.15s 2.9s ease-in-out both; }
+  .store-entering header, .store-entering footer { animation: store-content-in 1s 3.15s ease both; }
+  .store-entering .lrapx-home-page > section:not(.motion-pending):not(.motion-visible) { animation: store-content-in 1.1s 3.2s cubic-bezier(.22,1,.36,1) both; }
   .store-entering :is(header, footer, section):focus-within { opacity: 1; animation: none; }
 }
 @media (prefers-reduced-motion: reduce) { .store-intro { display: none; } }
+@keyframes cards-left { from { opacity: 0; transform: translate3d(-9%, 3%, 0); } to { opacity: 1; transform: none; } }
+@keyframes cards-right { from { opacity: 0; transform: translate3d(9%, -3%, 0); } to { opacity: 1; transform: none; } }
+@keyframes cards-bottom { from { opacity: 0; transform: translate3d(0, 7%, 0); } to { opacity: 1; transform: none; } }
 @keyframes store-intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes store-content-in { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
