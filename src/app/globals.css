@@ -514,24 +514,28 @@ html.lrapx-route-leaving main {
   .lrapx-home-page > section.motion-pending { opacity: 1; transform: none; }
 }
 
-/* Static artwork background on the homepage. */
-.lrapx-home-page { isolation: isolate; background: #080808; }
+/* Black and red storefront backdrop; no image from the old admin setting. */
+.lrapx-home-page { isolation: isolate; background: #080205; }
 .home-artwork {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: #080808 url('/images/store-motion-background.jpg') center / cover no-repeat;
+  background-color: #080205;
+  background-image:
+    radial-gradient(ellipse at 8% 18%, rgba(170, 13, 31, .48), transparent 46%),
+    radial-gradient(ellipse at 92% 72%, rgba(132, 4, 19, .4), transparent 48%),
+    linear-gradient(135deg, #110207 0%, #080407 44%, #190309 75%, #070305 100%);
 }
-/* Keep the original artwork, with a dark red wash for readability. */
 .home-artwork::after {
-  content: ''; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 12% 25%, rgba(165, 0, 20, .28), transparent 42%),
-    radial-gradient(ellipse at 90% 75%, rgba(130, 0, 10, .25), transparent 44%),
-    linear-gradient(180deg, rgba(10, 0, 2, .38), rgba(0, 0, 0, .62));
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(125deg, transparent 0 80px, rgba(255, 109, 109, .025) 81px 82px, transparent 83px 162px),
+    linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.48));
 }
 .store-main {
-  background: radial-gradient(ellipse at 8% 20%, rgba(110, 0, 12, .38), transparent 48%),
-    radial-gradient(ellipse at 95% 75%, rgba(95, 0, 8, .3), transparent 44%),
-    linear-gradient(rgba(8, 0, 2, .85), rgba(0, 0, 0, .9)),
-    url('/images/store-motion-background.jpg') center / cover fixed no-repeat #080305;
+  background-color: #080205;
+  background-image:
+    radial-gradient(ellipse at 8% 18%, rgba(170, 13, 31, .42), transparent 46%),
+    radial-gradient(ellipse at 92% 72%, rgba(132, 4, 19, .36), transparent 48%),
+    linear-gradient(135deg, #110207, #080407 44%, #190309 75%, #070305);
 }
 .lrapx-home-page > section { position: relative; z-index: 1; }
 
