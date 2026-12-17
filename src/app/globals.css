@@ -520,7 +520,19 @@ html.lrapx-route-leaving main {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: #080808 url('/images/store-motion-background.jpg') center / cover no-repeat;
 }
-.home-artwork::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .22); }
+/* Keep the original artwork, with a dark red wash for readability. */
+.home-artwork::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 12% 25%, rgba(165, 0, 20, .28), transparent 42%),
+    radial-gradient(ellipse at 90% 75%, rgba(130, 0, 10, .25), transparent 44%),
+    linear-gradient(180deg, rgba(10, 0, 2, .38), rgba(0, 0, 0, .62));
+}
+.store-main {
+  background: radial-gradient(ellipse at 8% 20%, rgba(110, 0, 12, .38), transparent 48%),
+    radial-gradient(ellipse at 95% 75%, rgba(95, 0, 8, .3), transparent 44%),
+    linear-gradient(rgba(8, 0, 2, .85), rgba(0, 0, 0, .9)),
+    url('/images/store-motion-background.jpg') center / cover fixed no-repeat #080305;
+}
 .lrapx-home-page > section { position: relative; z-index: 1; }
 
 /* Rounded Thai type and small, intentional copper details for the storefront. */
