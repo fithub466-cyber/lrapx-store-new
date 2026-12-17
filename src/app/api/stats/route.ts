@@ -14,8 +14,8 @@ export async function GET() {
 
     return NextResponse.json({
       users,
-      products,
-      stock: stock._sum.stock ?? 0,
+      products: process.env.VERCEL_ENV === 'preview' ? 0 : products,
+      stock: process.env.VERCEL_ENV === 'preview' ? 0 : stock._sum.stock ?? 0,
       sold: sold._sum.soldCount ?? 0,
     }, {
       headers: { 'Cache-Control': 'no-store, max-age=0' },

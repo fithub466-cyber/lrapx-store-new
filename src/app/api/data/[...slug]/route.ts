@@ -27,6 +27,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
     const { slug } = await ctx.params;
     const [head, second] = slug;
     const sp = req.nextUrl.searchParams;
+    // Keep the shared production catalog untouched while previewing an empty storefront.
+    const emptyPreviewCatalog = process.env.VERCEL_ENV === 'preview';
 
     if (head === 'categories') {
       const cats = await db.category.findMany({
@@ -36,7 +38,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
           _count: { select: { products: { where: { status: 'AVAILABLE' } }, packages: { where: { active: true } } } },
         },
       });
-      return ok({ categories: cats });
+      return ok({ categories: emptyPreviewCatalog ? cats.map((cat) => ({ ...cat, _count: { products: 0, packages: 0 } })) : cats });
     }
 
     if (head === 'category' && second) {
@@ -47,10 +49,11 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
         },
       });
       if (!cat || !cat.active) return err('NOT_FOUND: ไม่พบหมวดหมู่นี้', 404);
-      return ok({ category: cat });
+      return ok({ category: emptyPreviewCatalog ? { ...cat, _count: { products: 0, packages: 0 } } : cat });
     }
 
     if (head === 'products') {
+      if (emptyPreviewCatalog) return ok({ products: [] });
       // รายการสินค้าตามหมวด / แนะนำ / ขายดี
       const catSlug = sp.get('category');
       const featured = sp.get('featured') === '1';
@@ -72,6 +75,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
     }
 
     if (head === 'product' && second) {
+      if (emptyPreviewCatalog) return err('NOT_FOUND: ไม่พบสินค้านี้', 404);
       const product = await db.product.findUnique({
         where: { id: second },
         include: { category: { select: { slug: true, name: true, game: true } } },
@@ -92,6 +96,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
       if (!catSlug) return err('BAD_REQUEST: ต้องระบุ category');
       const cat = await db.category.findUnique({ where: { slug: catSlug } });
       if (!cat) return err('NOT_FOUND: ไม่พบหมวดหมู่นี้', 404);
+      if (emptyPreviewCatalog) return ok({ category: cat, packages: [] });
       // ติดตั้งเรทราคา Roblox จากรายการอ้างอิงครั้งแรกเท่านั้น (ไม่เขียนทับราคาเมื่อมีรายการครบแล้ว)
       if (catSlug === 'roblox-topup' || catSlug === 'robux') {
         const robloxRates: [number, number][] = [
@@ -152,6 +157,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
     }
 
     if (head === 'search') {
+      if (emptyPreviewCatalog) return ok({ products: [], packages: [] });
       const q = (sp.get('q') ?? '').trim();
       if (q.length < 1) return ok({ products: [], packages: [] });
       const products = await db.product.findMany({
@@ -257,6 +263,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   try {
     const { slug } = await ctx.params;
     const [head] = slug;
+    if (head === 'order' && process.env.VERCEL_ENV === 'preview') return err('เว็บทดลองปิดการสั่งซื้อ', 403);
     const user = await requireUser(req);
     const ip = clientIp(req);
 
