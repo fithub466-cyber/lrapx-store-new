@@ -193,7 +193,7 @@ export default function App() {
 
   useEffect(() => {
     if (!enteredWebsite) return;
-    const timer = window.setTimeout(() => setIntroComplete(true), 4400);
+    const timer = window.setTimeout(() => setIntroComplete(true), 5600);
     return () => window.clearTimeout(timer);
   }, [enteredWebsite]);
 
