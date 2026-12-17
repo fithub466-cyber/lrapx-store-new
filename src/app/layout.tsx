@@ -41,10 +41,6 @@ export default function RootLayout({
     <html lang="th" suppressHydrationWarning className="dark">
       <head>
         <link rel="preload" as="image" href="/images/store-motion-background.jpg" />
-        <link rel="preload" as="image" href="/images/store-motion-composite.jpg" />
-        <link rel="preload" as="image" href="/images/store-row-1.png" />
-        <link rel="preload" as="image" href="/images/store-row-2.png" />
-        <link rel="preload" as="image" href="/images/store-row-3.png" />
       </head>
       <body
         className={`${kanit.variable} ${oxanium.variable} antialiased bg-background text-foreground`}

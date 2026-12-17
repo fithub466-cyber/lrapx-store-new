@@ -141,7 +141,6 @@ export default function App() {
   const [typedLoaderUrl, setTypedLoaderUrl] = useState('');
   const [loaderCopied, setLoaderCopied] = useState(false);
   const [enteredWebsite, setEnteredWebsite] = useState(false);
-  const [introComplete, setIntroComplete] = useState(false);
   const [leavingLoader, setLeavingLoader] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(true);
   const musicVideoId = (() => {
@@ -190,12 +189,6 @@ export default function App() {
     timer = setTimeout(tick, 500);
     return () => clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (!enteredWebsite) return;
-    const timer = window.setTimeout(() => setIntroComplete(true), 5600);
-    return () => window.clearTimeout(timer);
-  }, [enteredWebsite]);
 
   function enterWebsite() {
     if (leavingLoader || enteredWebsite) return;
@@ -302,17 +295,7 @@ export default function App() {
     );
   }
   return (
-    <div className={`flex min-h-screen flex-col ${!introComplete && path.split('?')[0] === '/' ? 'store-entering' : ''}`}>
-      {!introComplete && path.split('?')[0] === '/' && (
-        <div className="store-intro" aria-hidden="true">
-          <div className="store-intro-frame">
-            <div className="store-intro-plate" />
-            <div className="store-card-row store-card-row-1" />
-            <div className="store-card-row store-card-row-2" />
-            <div className="store-card-row store-card-row-3" />
-          </div>
-        </div>
-      )}
+    <div className="flex min-h-screen flex-col">
       <PointerGlow />
       <Header currentPath={path.split('?')[0]} />
       <main className="flex-1">
