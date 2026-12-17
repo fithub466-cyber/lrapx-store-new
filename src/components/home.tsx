@@ -1,7 +1,7 @@
 /** หน้าแรก LrapX Store — โครงใหม่: 2 หมวดหมู่ (ไอดีเกม/เติมเกม) + รีวิวเลื่อนวน + สินค้าแนะนำ */
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { navigate } from '@/lib/router';
 import { api, type Category, type Product, type Review } from '@/lib/client';
 import { formatTHB } from '@/lib/format';
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 export function HomePage() {
+  const homeRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
   const [bought, setBought] = useState<Product[]>([]);
@@ -41,11 +42,50 @@ export function HomePage() {
       .finally(() => setLoading(false));
   }, []);
 
+  // Enhance the server-rendered page only when motion is supported and requested.
+  useEffect(() => {
+    const home = homeRef.current;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!home || motion.matches || !('IntersectionObserver' in window)) return;
+    const sections = home.querySelectorAll<HTMLElement>(':scope > section:not(:first-child)');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove('motion-pending');
+          entry.target.classList.add('motion-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    sections.forEach((section) => {
+      // Never hide content already in the viewport, or content above it on restored scroll.
+      if (section.getBoundingClientRect().top < window.innerHeight) return;
+      section.classList.add('motion-pending');
+      observer.observe(section);
+    });
+
+    const hero = home.querySelector<HTMLElement>('.home-hero-image');
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (hero) hero.style.setProperty('--hero-shift', `${Math.min(window.scrollY * 0.08, 18)}px`);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      sections.forEach((section) => section.classList.remove('motion-pending', 'motion-visible'));
+      hero?.style.removeProperty('--hero-shift');
+    };
+  }, []);
+
   const idCategories = categories.filter((c) => c.type === 'GAME_ID');
   const topupCategories = categories.filter((c) => c.type === 'TOPUP');
 
   return (
-    <div className="page-enter lrapx-home-page" style={{ backgroundImage: 'linear-gradient(rgba(0,0,0,.10), rgba(0,0,0,.16)), url("' + (settings.home_background_image || "/images/home-bg.webp") + '")' }}>
+    <div ref={homeRef} className="page-enter lrapx-home-page" style={{ backgroundImage: 'linear-gradient(rgba(0,0,0,.10), rgba(0,0,0,.16)), url("' + (settings.home_background_image || "/images/home-bg.webp") + '")' }}>
       <Hero settings={settings} loading={loading} />
       <TrustBar stats={stats} loading={loading} />
 
@@ -230,7 +270,7 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
               key={image}
               src={image}
               alt="LrapX Store"
-              className="absolute inset-0 h-full w-full object-contain"
+              className="home-hero-image absolute inset-0 h-full w-full object-contain"
               style={{ borderRadius: 18, clipPath: "inset(0 round 18px)" }}
               onLoad={(event) => {
                 const { naturalWidth, naturalHeight } = event.currentTarget;

@@ -11,7 +11,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "prebuild": "prisma db push && bun prisma/provision-admin.ts"
+    "prebuild": "prisma generate && if [ \"$VERCEL_ENV\" != \"preview\" ]; then prisma db push && bun prisma/provision-admin.ts; fi"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

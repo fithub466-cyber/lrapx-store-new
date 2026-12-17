@@ -476,3 +476,40 @@ html.lrapx-route-leaving main {
   .lrapx-admin .admin-nav-shell { margin-left: -2px; margin-right: -2px; }
   .lrapx-admin .admin-nav-trigger { min-height: 44px; padding: 0 11px; font-size: 12px; }
 }
+
+/* Home motion: progressive enhancement; content stays visible without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  .lrapx-home-page > section.motion-pending {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .lrapx-home-page > section.motion-pending:focus-within {
+    opacity: 1;
+    transform: none;
+  }
+  .lrapx-home-page > section.motion-visible {
+    animation: home-reveal .65s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .lrapx-home-page > section.motion-visible .grid > * {
+    animation: home-stagger .55s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .lrapx-home-page > section.motion-visible .grid > :nth-child(2) { animation-delay: .07s; }
+  .lrapx-home-page > section.motion-visible .grid > :nth-child(3) { animation-delay: .14s; }
+  .lrapx-home-page > section.motion-visible .grid > :nth-child(4) { animation-delay: .21s; }
+  .lrapx-home-page > section.motion-visible .grid > :nth-child(n+5) { animation-delay: .28s; }
+  .home-hero-image { transform: translateY(var(--hero-shift, 0px)) scale(1.04); }
+  .lrapx-home-page button, .lrapx-home-page a { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease; }
+  .lrapx-home-page button:active, .lrapx-home-page a:active { transform: scale(.97); }
+  .lrapx-home-page :is(button, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+}
+@keyframes home-reveal {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes home-stagger {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lrapx-home-page > section.motion-pending { opacity: 1; transform: none; }
+}
