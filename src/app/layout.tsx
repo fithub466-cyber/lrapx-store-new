@@ -40,7 +40,6 @@ export default function RootLayout({
   return (
     <html lang="th" suppressHydrationWarning className="dark">
       <head>
-        <link rel="preload" as="image" href="/images/store-motion-base.jpg" />
         <link rel="preload" as="image" href="/images/store-motion-background.jpg" />
       </head>
       <body

@@ -193,7 +193,7 @@ export default function App() {
 
   useEffect(() => {
     if (!enteredWebsite) return;
-    const timer = window.setTimeout(() => setIntroComplete(true), 3800);
+    const timer = window.setTimeout(() => setIntroComplete(true), 3000);
     return () => window.clearTimeout(timer);
   }, [enteredWebsite]);
 
@@ -304,15 +304,7 @@ export default function App() {
   return (
     <div className={`flex min-h-screen flex-col ${!introComplete && path.split('?')[0] === '/' ? 'store-entering' : ''}`}>
       {!introComplete && path.split('?')[0] === '/' && (
-        <div className="store-intro" aria-hidden="true">
-          <div className="home-artwork-frame">
-            <div className="home-artwork-base" />
-            <div className="home-artwork-row home-artwork-row-one" />
-            <div className="home-artwork-row home-artwork-row-two" />
-            <div className="home-artwork-row home-artwork-row-three" />
-            <div className="home-artwork-finished" />
-          </div>
-        </div>
+        <div className="store-intro" aria-hidden="true" />
       )}
       <PointerGlow />
       <Header currentPath={path.split('?')[0]} />
