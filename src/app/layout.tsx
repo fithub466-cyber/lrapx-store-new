@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { Kanit, Mitr, Oxanium } from "next/font/google";
+import { Bungee, Kanit, Mitr, Oxanium } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteImageEffects } from "@/components/site-image-effects";
+
+const bungee = Bungee({ variable: "--font-bungee", weight: "400", subsets: ["latin"], display: "swap" });
 
 const kanit = Kanit({
   variable: "--font-kanit",
@@ -42,7 +44,7 @@ export default function RootLayout({
   return (
     <html lang="th" suppressHydrationWarning className="dark">
       <body
-        className={`${kanit.variable} ${mitr.variable} ${oxanium.variable} antialiased bg-background text-foreground`}
+        className={`${bungee.variable} ${kanit.variable} ${mitr.variable} ${oxanium.variable} antialiased bg-background text-foreground`}
       >
         <SiteImageEffects />
         {children}

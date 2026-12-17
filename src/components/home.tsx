@@ -76,6 +76,7 @@ export function HomePage() {
   return (
     <div ref={homeRef} className="lrapx-home-page">
       <div className="home-artwork" aria-hidden="true" />
+      <StoreWelcome />
       <Hero settings={settings} loading={loading} />
       <TrustBar stats={stats} loading={loading} />
 
@@ -222,12 +223,34 @@ function MarqueeProductCard({ p }: { p: Product }) {
   );
 }
 
+function StoreWelcome() {
+  return (
+    <section className="store-welcome" aria-labelledby="welcome-title">
+      <div className="store-welcome-stars" aria-hidden="true" />
+      <div className="store-welcome-content">
+        <p className="store-welcome-eyebrow"><span /> YOUR GAMING STORE <span /></p>
+        <h1 id="welcome-title" className="store-welcome-title">
+          <span>LRAPX</span>
+          <span>STORE</span>
+        </h1>
+        <p className="store-welcome-badge"><i aria-hidden="true" /> LRAPX STORE · GAME ID &amp; TOP UP</p>
+        <p className="store-welcome-description">ไอดีเกมและบริการเติมเกม <strong>ครบในร้านเดียว</strong></p>
+        <div className="store-welcome-actions">
+          <button type="button" onClick={() => navigate('/game-ids')}>เลือกซื้อไอดีเกม <span aria-hidden="true">→</span></button>
+          <button type="button" onClick={() => navigate('/topup')}>เติมเกม <span aria-hidden="true">↗</span></button>
+        </div>
+        <a href="#store-content" className="store-welcome-scroll">✦ &nbsp; เลื่อนลงเพื่อดูสินค้า</a>
+      </div>
+    </section>
+  );
+}
+
 function Hero({ settings, loading }: { settings: Record<string, string>; loading: boolean }) {
   const image = settings.hero_background_image || '/images/hero-banner.png';
   const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
 
   return (
-    <section className="home-hero relative w-full bg-transparent pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-11 lg:pb-12">
+    <section id="store-content" className="home-hero relative w-full bg-transparent pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-11 lg:pb-12">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         {settings.hero_corner_image && (
           <div

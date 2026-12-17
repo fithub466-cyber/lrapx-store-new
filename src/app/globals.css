@@ -549,3 +549,38 @@ html.lrapx-route-leaving main {
   .store-product-card button, .store-category-card { transition: transform .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease; }
   .store-product-card button:active, .store-category-card:active { transform: scale(.97); }
 }
+
+/* Storefront welcome: a bold gaming masthead, not a blocking intro screen. */
+.store-welcome {
+  position: relative; overflow: hidden; display: grid; place-items: center;
+  min-height: min(780px, calc(100svh - 76px)); padding: 72px 20px 66px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 45%, rgba(139, 22, 40, .25), transparent 48%), linear-gradient(180deg, rgba(39, 3, 12, .35), rgba(6, 2, 5, .6));
+}
+.store-welcome::after {
+  content: ''; position: absolute; width: 700px; height: 260px; bottom: -160px; left: 50%;
+  border: 1px solid rgba(255, 177, 186, .18); border-radius: 50%; transform: translateX(-50%) rotate(-15deg); pointer-events: none;
+}
+.store-welcome-stars {
+  position: absolute; inset: 0; pointer-events: none; opacity: .65;
+  background-image: radial-gradient(1px 1px at 12% 20%, #ffd1d5 80%, transparent), radial-gradient(1px 1px at 78% 24%, #ffd1d5 80%, transparent), radial-gradient(2px 2px at 83% 71%, #ffb1b9 50%, transparent), radial-gradient(1px 1px at 23% 76%, #ffd1d5 80%, transparent), radial-gradient(1px 1px at 65% 83%, #ffd1d5 80%, transparent);
+  background-size: 310px 270px, 410px 350px, 480px 400px, 360px 320px, 420px 360px;
+}
+.store-welcome-content { position: relative; z-index: 1; width: min(100%, 610px); }
+.store-welcome-eyebrow { display: flex; align-items: center; justify-content: center; gap: 12px; color: #e5a4ad; font-size: 11px; font-weight: 700; letter-spacing: .3em; }
+.store-welcome-eyebrow span { width: 28px; height: 1px; background: #be5966; }
+.store-welcome-title { margin: 16px 0 24px; font-family: var(--font-bungee), var(--font-brand), sans-serif; line-height: .95; letter-spacing: -.035em; }
+.store-welcome-title span { display: block; }
+.store-welcome-title span:first-child { font-size: clamp(72px, 17vw, 150px); color: #ff9ca8; background: linear-gradient(#fff7f7 10%, #ffc5cc 55%, #f35c72); background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 22px rgba(255, 75, 101, .28)); }
+.store-welcome-title span:last-child { margin-top: 9px; font-size: clamp(57px, 13vw, 112px); color: transparent; -webkit-text-stroke: 1.5px #f3bdc5; }
+.store-welcome-badge { display: inline-flex; align-items: center; gap: 9px; border: 1px solid rgba(255,255,255,.13); border-radius: 999px; padding: 10px 16px; color: #f6dce0; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+.store-welcome-badge i { width: 8px; height: 8px; border-radius: 50%; background: #41dfad; box-shadow: 0 0 12px #41dfad; }
+.store-welcome-description { margin: 22px 0; color: #decdd0; font-size: clamp(14px, 2.4vw, 17px); }
+.store-welcome-description strong { color: #fff; }
+.store-welcome-actions { display: grid; gap: 12px; }
+.store-welcome-actions button { min-height: 60px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #fff; font-weight: 600; cursor: pointer; }
+.store-welcome-actions button:first-child { border-color: transparent; background: #fff2f3; color: #210c10; }
+.store-welcome-actions button span { margin-left: 10px; }
+.store-welcome-actions button:hover { box-shadow: 0 0 25px rgba(255, 99, 120, .2); }
+.store-welcome-scroll { display: inline-block; margin-top: 30px; color: #c69299; font-size: 12px; letter-spacing: .06em; }
+#store-content { scroll-margin-top: 80px; }
