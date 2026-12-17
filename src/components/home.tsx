@@ -47,7 +47,7 @@ export function HomePage() {
     const home = homeRef.current;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!home || motion.matches || !('IntersectionObserver' in window)) return;
-    const sections = home.querySelectorAll<HTMLElement>(':scope > section:not(:first-child)');
+    const sections = home.querySelectorAll<HTMLElement>(':scope > section:not(.home-hero)');
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -85,7 +85,16 @@ export function HomePage() {
   const topupCategories = categories.filter((c) => c.type === 'TOPUP');
 
   return (
-    <div ref={homeRef} className="page-enter lrapx-home-page" style={{ backgroundImage: 'linear-gradient(rgba(0,0,0,.10), rgba(0,0,0,.16)), url("' + (settings.home_background_image || "/images/home-bg.webp") + '")' }}>
+    <div ref={homeRef} className="lrapx-home-page">
+      <div className="home-artwork" aria-hidden="true">
+        <div className="home-artwork-frame">
+          <div className="home-artwork-base" />
+          <div className="home-artwork-row home-artwork-row-one" />
+          <div className="home-artwork-row home-artwork-row-two" />
+          <div className="home-artwork-row home-artwork-row-three" />
+          <div className="home-artwork-finished" />
+        </div>
+      </div>
       <Hero settings={settings} loading={loading} />
       <TrustBar stats={stats} loading={loading} />
 
@@ -237,7 +246,7 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
   const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
 
   return (
-    <section className="relative w-full bg-transparent pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-11 lg:pb-12">
+    <section className="home-hero relative w-full bg-transparent pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-11 lg:pb-12">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         {settings.hero_corner_image && (
           <div
