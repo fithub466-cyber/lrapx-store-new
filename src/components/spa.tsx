@@ -251,12 +251,9 @@ export default function App() {
     return `${base}${base.includes('?') ? '&' : '?'}v=${loaderLogoVersion}${hash}`;
   };
   const loaderLogoSrc = withLoaderCacheBuster(loaderLogo);
-  const loaderBackground = loaderSettings.loader_background_image
-    ? withLoaderCacheBuster(loaderSettings.loader_background_image)
-    : '';
   if (!mounted || !settingsLoaded || !minimumLoaderElapsed || !enteredWebsite) {
     return (
-      <div className={`relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-black px-5 text-white transition-opacity duration-700 ease-in-out ${leavingLoader ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+      <div className={`store-welcome store-entry w-full text-white transition-opacity duration-700 ease-in-out ${leavingLoader ? "pointer-events-none opacity-0" : "opacity-100"}`}>
         <button
           type="button"
           onClick={() => setMusicPlaying((playing) => !playing)}
@@ -267,30 +264,23 @@ export default function App() {
           {musicPlaying ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
         </button>
 
-        <div aria-hidden="true" className="pointer-events-none absolute bottom-[27%] left-5 h-24 w-24 opacity-35" style={{ backgroundImage: 'radial-gradient(circle, #64748b 1px, transparent 1.5px)', backgroundSize: '18px 18px' }} />
-        <div className="relative z-10 flex w-full max-w-5xl flex-col items-center text-center">
-          <style>{`@keyframes loaderTitleReveal { 0% { opacity: 0; transform: translateY(28px); filter: blur(9px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }`}</style>
-          <h1 className="text-balance text-3xl font-black uppercase tracking-tight text-white sm:text-5xl md:text-6xl" style={{ animation: "loaderTitleReveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) both", fontFamily: 'Arial, Helvetica, sans-serif', letterSpacing: '-0.035em' }}>
-            WELCOME TO LRAPX STORE
-          </h1>
-          <button
-            type="button"
-            onClick={copyLoaderUrl}
-            aria-label="คัดลอกที่อยู่เว็บไซต์"
-            className="mt-4 inline-flex min-h-8 items-center justify-center gap-1 border-b border-white/25 px-2 pb-1 font-mono text-xs tracking-[0.12em] text-white/65 transition-colors hover:text-white sm:text-sm"
-          >
-            <span>{typedLoaderUrl}</span><span className="animate-pulse text-white">|</span>
-            {loaderCopied && <span className="ml-2 text-[10px] font-semibold tracking-widest text-emerald-400">COPIED!</span>}
-          </button>
-          <button
-            type="button"
-            onClick={enterWebsite}
-            className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-white/30 bg-white px-8 py-3 text-xs font-extrabold tracking-[0.18em] text-black transition-all duration-200 hover:scale-[1.03] hover:bg-white/90 active:scale-95"
-          >
-            GO TO WEBSITE
+        <div className="store-welcome-stars" aria-hidden="true" />
+        <div className="store-entry-brand">
+          <img src={loaderLogoSrc} alt="" className="store-entry-logo" />
+          <span>LRAPX STORE</span>
+        </div>
+        <div className="store-welcome-content">
+          <p className="store-welcome-eyebrow"><span /> YOUR GAMING STORE <span /></p>
+          <h1 className="store-welcome-title"><span>LRAPX</span><span>STORE</span></h1>
+          <p className="store-welcome-badge"><i aria-hidden="true" /> LRAPX STORE · GAME ID &amp; TOP UP</p>
+          <p className="store-welcome-description">ยินดีต้อนรับสู่ <strong>LRAPX STORE</strong><br />ไอดีเกมและบริการเติมเกม ครบในร้านเดียว</p>
+          <div className="store-welcome-actions">
+            <button type="button" onClick={enterWebsite}>เข้าสู่เว็บไซต์ <span aria-hidden="true">→</span></button>
+          </div>
+          <button type="button" onClick={copyLoaderUrl} aria-label="คัดลอกที่อยู่เว็บไซต์" className="store-entry-url">
+            {typedLoaderUrl}<span aria-hidden="true">|</span>{loaderCopied && <span> คัดลอกแล้ว!</span>}
           </button>
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute bottom-[17%] left-0 h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent" />
       </div>
     );
   }

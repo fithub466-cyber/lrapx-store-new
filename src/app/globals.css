@@ -583,4 +583,8 @@ html.lrapx-route-leaving main {
 .store-welcome-actions button span { margin-left: 10px; }
 .store-welcome-actions button:hover { box-shadow: 0 0 25px rgba(255, 99, 120, .2); }
 .store-welcome-scroll { display: inline-block; margin-top: 30px; color: #c69299; font-size: 12px; letter-spacing: .06em; }
-#store-content { scroll-margin-top: 80px; }
+ .store-entry { min-height: 100svh; }
+.store-entry-brand { position: absolute; top: 20px; left: 20px; z-index: 1; display: flex; align-items: center; gap: 10px; font-family: var(--font-bungee), sans-serif; font-size: 14px; letter-spacing: .03em; color: #fff0f2; }
+.store-entry-logo { width: 44px; height: 44px; object-fit: contain; }
+.store-entry-url { margin-top: 26px; padding: 8px; color: #c69299; font-size: 12px; letter-spacing: .06em; cursor: pointer; }
+.store-entry-url:hover { color: #fff; }
