@@ -42,44 +42,33 @@ export function HomePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Enhance the server-rendered page only when motion is supported and requested.
+  // Reveal individual pieces just before they enter the viewport, never whole sections.
   useEffect(() => {
     const home = homeRef.current;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!home || motion.matches || !('IntersectionObserver' in window)) return;
-    const sections = home.querySelectorAll<HTMLElement>(':scope > section:not(.home-hero)');
+    if (!home || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+
+    const items = home.querySelectorAll<HTMLElement>(
+      ':scope > section:not(.home-hero) .store-section-heading, :scope > section:not(.home-hero) .grid > *, :scope > section:not(.home-hero) .marquee, :scope > section:not(.home-hero) > .gaming-card'
+    );
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.remove('motion-pending');
-          entry.target.classList.add('motion-visible');
-          observer.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('motion-pending');
+        observer.unobserve(entry.target);
       });
-    }, { threshold: 0.08 });
-    sections.forEach((section) => {
-      // Never hide content already in the viewport, or content above it on restored scroll.
-      if (section.getBoundingClientRect().top < window.innerHeight) return;
-      section.classList.add('motion-pending');
-      observer.observe(section);
-    });
+    }, { rootMargin: '0px 0px 120px 0px', threshold: 0 });
 
-    const hero = home.querySelector<HTMLElement>('.home-hero-image');
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      if (hero) hero.style.setProperty('--hero-shift', `${Math.min(window.scrollY * 0.08, 18)}px`);
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    items.forEach((item) => {
+      // Keep visible or nearby content available immediately, including restored scroll positions.
+      if (item.getBoundingClientRect().top < window.innerHeight + 120) return;
+      item.classList.add('motion-pending');
+      observer.observe(item);
+    });
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-      sections.forEach((section) => section.classList.remove('motion-pending', 'motion-visible'));
-      hero?.style.removeProperty('--hero-shift');
+      items.forEach((item) => item.classList.remove('motion-pending'));
     };
-  }, []);
+  }, [loading]);
 
   const idCategories = categories.filter((c) => c.type === 'GAME_ID');
   const topupCategories = categories.filter((c) => c.type === 'TOPUP');
