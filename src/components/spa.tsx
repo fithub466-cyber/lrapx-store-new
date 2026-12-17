@@ -141,6 +141,7 @@ export default function App() {
   const [typedLoaderUrl, setTypedLoaderUrl] = useState('');
   const [loaderCopied, setLoaderCopied] = useState(false);
   const [enteredWebsite, setEnteredWebsite] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
   const [leavingLoader, setLeavingLoader] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(true);
   const musicVideoId = (() => {
@@ -189,6 +190,12 @@ export default function App() {
     timer = setTimeout(tick, 500);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!enteredWebsite) return;
+    const timer = window.setTimeout(() => setIntroComplete(true), 3800);
+    return () => window.clearTimeout(timer);
+  }, [enteredWebsite]);
 
   function enterWebsite() {
     if (leavingLoader || enteredWebsite) return;
@@ -295,7 +302,18 @@ export default function App() {
     );
   }
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className={`flex min-h-screen flex-col ${!introComplete && path.split('?')[0] === '/' ? 'store-entering' : ''}`}>
+      {!introComplete && path.split('?')[0] === '/' && (
+        <div className="store-intro" aria-hidden="true">
+          <div className="home-artwork-frame">
+            <div className="home-artwork-base" />
+            <div className="home-artwork-row home-artwork-row-one" />
+            <div className="home-artwork-row home-artwork-row-two" />
+            <div className="home-artwork-row home-artwork-row-three" />
+            <div className="home-artwork-finished" />
+          </div>
+        </div>
+      )}
       <PointerGlow />
       <Header currentPath={path.split('?')[0]} />
       <main className="flex-1">

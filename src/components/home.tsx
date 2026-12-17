@@ -86,15 +86,7 @@ export function HomePage() {
 
   return (
     <div ref={homeRef} className="lrapx-home-page">
-      <div className="home-artwork" aria-hidden="true">
-        <div className="home-artwork-frame">
-          <div className="home-artwork-base" />
-          <div className="home-artwork-row home-artwork-row-one" />
-          <div className="home-artwork-row home-artwork-row-two" />
-          <div className="home-artwork-row home-artwork-row-three" />
-          <div className="home-artwork-finished" />
-        </div>
-      </div>
+      <div className="home-artwork" aria-hidden="true" />
       <Hero settings={settings} loading={loading} />
       <TrustBar stats={stats} loading={loading} />
 

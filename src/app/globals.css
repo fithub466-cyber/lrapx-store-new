@@ -535,3 +535,21 @@ html.lrapx-route-leaving main {
 @keyframes artwork-from-right { from { opacity: 0; transform: translateX(32%); } to { opacity: 1; transform: none; } }
 @keyframes artwork-from-bottom { from { opacity: 0; transform: translateY(18%); } to { opacity: 1; transform: none; } }
 @keyframes artwork-finish { from { opacity: 0; } to { opacity: 1; } }
+
+/* A full-screen opening makes the artwork visible before the storefront appears. */
+.home-artwork {
+  z-index: 0;
+  background: #080808 url('/images/store-motion-background.jpg') center center / cover no-repeat;
+}
+.lrapx-home-page > section { position: relative; z-index: 1; }
+.store-intro { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; background: #080808; }
+.store-intro .home-artwork-frame { width: min(100vw, 55.5vh); }
+@media (prefers-reduced-motion: no-preference) {
+  .store-intro { animation: store-intro-out .8s 2.65s ease both; }
+  .store-entering header, .store-entering footer { animation: store-content-in .8s 2.8s ease both; }
+  .store-entering .lrapx-home-page > section:not(.motion-pending):not(.motion-visible) { animation: store-content-in .95s 2.9s cubic-bezier(.22,1,.36,1) both; }
+  .store-entering :is(header, footer, section):focus-within { opacity: 1; animation: none; }
+}
+@media (prefers-reduced-motion: reduce) { .store-intro { display: none; } }
+@keyframes store-intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes store-content-in { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
