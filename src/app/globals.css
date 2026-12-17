@@ -6,8 +6,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-noto);
-  --font-display: var(--font-kanit);
+  --font-sans: var(--font-mitr), sans-serif;
+  --font-display: var(--font-mitr), sans-serif;
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -522,3 +522,33 @@ html.lrapx-route-leaving main {
 }
 .home-artwork::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .22); }
 .lrapx-home-page > section { position: relative; z-index: 1; }
+
+/* Rounded Thai type and small, intentional copper details for the storefront. */
+.store-section-heading h2 { letter-spacing: -.015em; line-height: 1.35; }
+.store-section-heading h2::after {
+  content: ''; display: block; width: 2.25rem; height: 3px; margin-top: .45rem;
+  border-radius: 999px; background: linear-gradient(90deg, var(--primary), transparent);
+}
+.store-product-card, .store-category-card { border-radius: 1.1rem; }
+.store-product-card { box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+.store-product-card > button:first-child { border-radius: 1rem 1rem 0 0; }
+.store-product-card .price-gold { font-variant-numeric: tabular-nums; }
+.store-product-card :is(button, a):focus-visible, .store-category-card:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: -3px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .store-product-card:hover, .store-category-card:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--primary) 62%, transparent);
+    box-shadow: 0 14px 30px rgba(0,0,0,.32), 0 0 0 1px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+  .store-product-card button svg, .store-category-card svg { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+  .store-product-card button:hover svg { transform: translateY(-2px); }
+  .store-category-card:hover svg { transform: translateX(4px); }
+  .store-section-heading button svg { transition: transform .2s ease; }
+  .store-section-heading button:hover svg { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .store-product-card button, .store-category-card { transition: transform .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease; }
+  .store-product-card button:active, .store-category-card:active { transform: scale(.97); }
+}

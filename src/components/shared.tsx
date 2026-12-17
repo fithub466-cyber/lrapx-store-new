@@ -22,7 +22,7 @@ export function SectionHeading({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-end justify-between gap-4 mb-6">
+    <div className="store-section-heading flex items-end justify-between gap-4 mb-6">
       <div className="flex items-center gap-3">
         {Icon && (
           <span className="flex h-11 w-11 items-center justify-center text-primary">
@@ -71,7 +71,7 @@ export function ProductCard({ product, compact = false }: { product: Product; co
   const img = product.images?.[0] ?? '/images/hero-banner.png';
   const sold = product.status === 'SOLD' || product.stock <= 0;
   return (
-    <div className="gaming-card group overflow-hidden flex flex-col h-full">
+    <div className="gaming-card store-product-card group overflow-hidden flex flex-col h-full">
       <button
         onClick={() => navigate(`/product/${product.id}`)}
         className="relative block w-full overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-t-[var(--radius-lg)]"

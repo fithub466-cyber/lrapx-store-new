@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Kanit, Oxanium } from "next/font/google";
+import { Kanit, Mitr, Oxanium } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteImageEffects } from "@/components/site-image-effects";
@@ -9,6 +9,8 @@ const kanit = Kanit({
   weight: ["400", "500", "600", "700", "800"],
   subsets: ["thai", "latin"],
 });
+
+const mitr = Mitr({ variable: "--font-mitr", weight: ["400", "500", "600", "700"], subsets: ["thai", "latin"], display: "swap" });
 
 const oxanium = Oxanium({ variable: "--font-brand", weight: ["600", "700", "800"], subsets: ["latin"] });
 
@@ -43,7 +45,7 @@ export default function RootLayout({
         <link rel="preload" as="image" href="/images/store-motion-background.jpg" />
       </head>
       <body
-        className={`${kanit.variable} ${oxanium.variable} antialiased bg-background text-foreground`}
+        className={`${kanit.variable} ${mitr.variable} ${oxanium.variable} antialiased bg-background text-foreground`}
       >
         <SiteImageEffects />
         {children}

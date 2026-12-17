@@ -330,7 +330,7 @@ function CategoryBanner({ cat, loading, href }: { cat?: Category; loading: boole
     return <div className="gaming-card h-48 animate-pulse bg-secondary/40" />;
   }
   return (
-    <button onClick={() => navigate(href)} className="gaming-card group relative overflow-hidden text-left cursor-pointer h-48" aria-label={`เข้าหมวด ${cat.name}`}>
+    <button onClick={() => navigate(href)} className="gaming-card store-category-card group relative overflow-hidden text-left cursor-pointer h-48" aria-label={`เข้าหมวด ${cat.name}`}>
       {cat.image && (
         <img src={cat.image} alt={cat.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
       )}
@@ -357,7 +357,7 @@ function TopupServiceCard({ cat, loading }: { cat?: Category; loading: boolean }
   return (
     <button
       onClick={() => navigate(href)}
-      className="gaming-card group relative h-48 overflow-hidden text-left cursor-pointer"
+      className="gaming-card store-category-card group relative h-48 overflow-hidden text-left cursor-pointer"
       aria-label={`เข้าบริการ ${cat.name}`}
     >
       {cat.image && (
