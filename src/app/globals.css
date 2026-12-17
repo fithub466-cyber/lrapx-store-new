@@ -540,8 +540,8 @@ html.lrapx-route-leaving main {
   .store-entering :is(header, footer, section):focus-within { opacity: 1; animation: none; }
 }
 @media (prefers-reduced-motion: reduce) { .store-intro { display: none; } }
-@keyframes cards-left { from { opacity: 1; transform: translate3d(-120%, 0, 0); } to { opacity: 1; transform: none; } }
-@keyframes cards-right { from { opacity: 1; transform: translate3d(120%, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes cards-left { from { opacity: 1; transform: translate3d(-120%, 24%, 0); } to { opacity: 1; transform: none; } }
+@keyframes cards-right { from { opacity: 1; transform: translate3d(120%, -24%, 0); } to { opacity: 1; transform: none; } }
 @keyframes cards-bottom { from { opacity: 0; transform: translate3d(0, 7%, 0); } to { opacity: 1; transform: none; } }
 @keyframes store-intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes store-content-in { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
