@@ -68,9 +68,9 @@ export function Header({ currentPath }: { currentPath: string }) {
       {/* แถบประกาศเลื่อนหายไปพร้อมหน้าเว็บ ไม่ติดค้างตอนเลื่อนลง */}
       <AnnouncementBar />
       <header className="sticky top-3 z-40 w-full bg-transparent px-2 pt-2">
-        <div className="store-header-bar mx-auto flex h-16 w-full max-w-5xl items-center gap-2 px-4 md:px-6">
+        <div className="store-header-bar mx-auto flex h-[52px] w-full max-w-5xl items-center gap-2 px-4 md:px-6">
           <button onClick={() => navigate('/')} className="flex min-w-0 items-center gap-3 text-left" aria-label="ไปหน้าหลัก">
-            {brandSettingsLoaded && <img src="/images/lrapx-new-logo.png" alt="" className="h-10 w-10 shrink-0 object-contain" />}
+            {brandSettingsLoaded && <img src="/images/lrapx-new-logo.png" alt="" className="h-9 w-9 shrink-0 object-contain" />}
             <span className="truncate text-base font-semibold text-white sm:text-lg">{brandSettings.store_name || 'LrapX Store'}</span>
           </button>
           <div className="ml-auto flex items-center gap-2">
