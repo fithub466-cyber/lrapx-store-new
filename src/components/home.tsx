@@ -228,7 +228,7 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
   const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
 
   return (
-    <section className="home-hero relative w-full bg-transparent pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-11 lg:pb-12">
+    <section className="home-hero relative w-full bg-transparent pt-4 pb-8 sm:pt-5 sm:pb-10 lg:pt-6 lg:pb-12">
       <div className="mx-auto w-[90%] max-w-5xl">
         {settings.hero_corner_image && (
           <div
