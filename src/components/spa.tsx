@@ -274,6 +274,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <PointerGlow />
+      {!path.split('?')[0].startsWith('/admin') && <div className="store-snow" aria-hidden="true"><span /><span /></div>}
       <Header currentPath={path.split('?')[0]} />
       <main className={`flex-1 ${path.split('?')[0].startsWith('/admin') ? '' : 'store-main'}`}>
         <Router path={path} />

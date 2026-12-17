@@ -5,12 +5,10 @@ import { useEffect, useState } from 'react';
 import { useApp } from '@/lib/store';
 import { navigate } from '@/lib/router';
 import { api } from '@/lib/client';
-import { formatTHB } from '@/lib/format';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { toast } from '@/hooks/use-toast';
 import {
-  Menu, X, Search, Wallet, LogIn, UserPlus, User, LogOut, Home, Gamepad2,
+  Menu, X, LogIn, UserPlus, User, LogOut, Home, Gamepad2,
   Zap, CircleDollarSign, ReceiptText, HelpCircle, MessageCircle, ShieldCheck,
   Facebook, Phone, Mail, Clock, ChevronRight, Megaphone,
 } from 'lucide-react';
@@ -28,8 +26,7 @@ export const MAIN_MENU: MenuLink[] = [
 ];
 
 export function Header({ currentPath }: { currentPath: string }) {
-  const { user, sidebarOpen, setSidebarOpen, setUser, setPopup } = useApp();
-  const [q, setQ] = useState('');
+  const { user, setSidebarOpen, setPopup } = useApp();
   const [brandSettings, setBrandSettings] = useState<Record<string, string>>({});
   const [brandSettingsLoaded, setBrandSettingsLoaded] = useState(false);
 
@@ -65,76 +62,22 @@ export function Header({ currentPath }: { currentPath: string }) {
       .finally(() => setBrandSettingsLoaded(true));
   }, []);
 
-  function submitSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (q.trim()) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
-  }
 
   return (
     <>
       {/* แถบประกาศเลื่อนหายไปพร้อมหน้าเว็บ ไม่ติดค้างตอนเลื่อนลง */}
       <AnnouncementBar />
       <header className="sticky top-0 z-40 w-full bg-transparent px-2 pt-2">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-3 rounded-full border border-white/15 bg-transparent px-3 shadow-none backdrop-blur-none md:px-6">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-foreground transition-colors hover:border-primary hover:text-primary"
-            aria-label="เปิดเมนู"
-          >
-            <Menu className="h-5 w-5" />
+        <div className="store-header-bar mx-auto flex h-16 w-full max-w-5xl items-center gap-2 px-4 md:px-6">
+          <button onClick={() => navigate('/')} className="flex min-w-0 items-center gap-3 text-left" aria-label="ไปหน้าหลัก">
+            {brandSettingsLoaded && <img src="/images/lrapx-new-logo.png" alt="" className="h-10 w-10 shrink-0 object-contain" />}
+            <span className="truncate text-base font-semibold text-white sm:text-lg">{brandSettings.store_name || 'LrapX Store'}</span>
           </button>
-
-          <button onClick={() => navigate('/')} className="flex shrink-0 items-center gap-2 cursor-pointer" aria-label="ไปหน้าหลัก">
-            {/* โลโก้พื้นหลังโปร่งใส ไม่มีกรอบ */}
-            {brandSettingsLoaded && <span className="shine-sweep shine-target-store-logo inline-flex h-10 w-10"><span className="shine-sweep-overlay" aria-hidden="true" style={{ WebkitMaskImage: `url(${"/images/lrapx-new-logo.png"})`, maskImage: `url(${"/images/lrapx-new-logo.png"})`, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }} /><img src={"/images/lrapx-new-logo.png"} alt="โลโก้ร้าน" className="h-10 w-10 object-contain drop-shadow-[0_0_8px_rgba(240,180,41,0.45)]" /></span>}
-            <span className="text-left leading-tight">
-              <span className="font-[var(--font-brand)] text-lg sm:text-xl font-extrabold not-italic uppercase tracking-[0.12em] text-transparent bg-clip-text bg-gradient-to-b from-[#fff0c2] via-[#e2ad52] to-[#9b5b24] drop-shadow-[0_0_12px_rgba(200,149,101,0.48)]">{brandSettings.store_name || "LrapX Store"}</span>
-              <span className="hidden sm:block text-[10px] text-muted-foreground tracking-widest uppercase">Game ID &amp; Top-Up Center</span>
-            </span>
-          </button>
-
-          <form onSubmit={submitSearch} className="relative ml-2 hidden flex-1 md:block max-w-xl">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="ค้นหาไอดีเกม, แพ็กเกจเติมเกม, รหัสสินค้า..."
-              className="pl-10 h-10 bg-secondary/60 border-border focus-visible:ring-primary/60"
-              aria-label="ค้นหาสินค้า"
-            />
-          </form>
-
           <div className="ml-auto flex items-center gap-2">
-            <button
-              onClick={() => navigate('/search')}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] transition-colors hover:border-primary hover:text-primary md:hidden"
-              aria-label="ค้นหา"
-            >
-              <Search className="h-5 w-5" />
-            </button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              className="hidden sm:inline-flex h-10 border-[#f0b429]/40 text-[#f0b429] hover:bg-[#f0b429]/10 hover:text-[#f0b429]"
-              onClick={() => (user ? setPopup('wallet') : setPopup('login'))}
-            >
-              <Wallet className="mr-1.5 h-4 w-4" />
-              {user ? formatTHB(user.walletBalance) : 'กระเป๋าเงิน'}
-            </Button>
-
-            {user ? (
-              <UserMenu />
-            ) : (
-              <div className="hidden sm:flex items-center gap-2">
-                <Button size="sm" variant="ghost" className="h-10" onClick={() => setPopup('login')}>
-                  <LogIn className="mr-1 h-4 w-4" /> เข้าสู่ระบบ
-                </Button>
-                <Button size="sm" className="h-10 btn-neon bg-gradient-to-r from-[#8f603d] to-[#c89565] text-white hover:from-[#a87349] hover:to-[#d7a879]" onClick={() => setPopup('register')}>
-                  <UserPlus className="mr-1 h-4 w-4" /> สมัครสมาชิก
-                </Button>
-              </div>
+            {user ? <UserMenu /> : (
+              <button type="button" onClick={() => setPopup('login')} className="store-header-login"><LogIn className="h-4 w-4" /> ลงชื่อเข้าใช้</button>
             )}
+            <button type="button" onClick={() => setSidebarOpen(true)} className="store-header-menu" aria-label="เปิดเมนู"><Menu className="h-6 w-6" /></button>
           </div>
         </div>
       </header>

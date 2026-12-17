@@ -8,7 +8,7 @@ import { formatTHB } from '@/lib/format';
 import { SectionHeading, RatingStars, SafeImage, ProductCard } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import {
-  Gamepad2, Zap, ChevronRight, Star, ShoppingBag, Tag, TrendingUp,
+  Gamepad2, ChevronRight, Star, ShoppingBag, Tag, TrendingUp,
 } from 'lucide-react';
 
 export function HomePage() {
@@ -96,27 +96,27 @@ export function HomePage() {
       <section className="store-catalog-section mx-auto max-w-7xl px-4 py-10 md:px-6">
         <SectionHeading icon={Gamepad2} title="หมวดหมู่แนะนำ" subtitle="เลือกหมวดที่ต้องการ แล้วค้นหาสินค้าของคุณ" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {loading ? Array.from({ length: 3 }, (_, i) => <CategoryBanner key={i} loading href="/game-ids" />) : categories.map((category) => (
-            category.type === 'TOPUP'
-              ? <TopupServiceCard key={category.id} cat={category} loading={false} />
-              : <CategoryBanner key={category.id} cat={category} loading={false} href={`/game-ids/${category.slug}`} />
+          {loading ? Array.from({ length: 3 }, (_, i) => <div key={i} className="gaming-card h-56 animate-pulse bg-secondary/40" />) : categories.map((category) => (
+            <CategoryTile key={category.id} category={category} />
           ))}
         </div>
       </section>
 
-      {/* แสดงสินค้าจริงแยกตามหมวดไอดีเกม ไม่เปลี่ยนข้อมูลหลังบ้าน */}
-      {categories.filter((category) => category.type === 'GAME_ID' && categoryProducts[category.id]?.length).map((category) => (
-        <section key={category.id} className="store-catalog-section mx-auto max-w-7xl px-4 py-10 md:px-6">
-          <SectionHeading icon={ShoppingBag} title={`หมวดหมู่ : ${category.name}`} action={
-            <Button variant="outline" size="sm" onClick={() => navigate(`/game-ids/${category.slug}`)} className="border-primary/40 text-primary hover:bg-primary/10">
-              ดูทั้งหมด <ChevronRight className="ml-1 h-4 w-4" />
-            </Button>
-          } />
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 md:gap-4">
-            {categoryProducts[category.id].map((product) => <ProductCard key={product.id} product={product} />)}
-          </div>
-        </section>
-      ))}
+      {/* Show two real categories, even when the catalog is currently empty. */}
+      {categories.slice(0, 2).map((category) => {
+        const href = category.type === 'TOPUP' ? (category.slug === 'giftpass' ? '/topup/gift-pass' : `/topup/${category.slug}`) : `/game-ids/${category.slug}`;
+        const products = categoryProducts[category.id] || [];
+        return (
+          <section key={category.id} className="store-catalog-section mx-auto max-w-7xl px-4 py-8 md:px-6">
+            <SectionHeading icon={ShoppingBag} title={`หมวดหมู่ : ${category.name}`} action={
+              <Button variant="outline" size="sm" onClick={() => navigate(href)} className="border-primary/40 text-primary hover:bg-primary/10">ดูทั้งหมด <ChevronRight className="ml-1 h-4 w-4" /></Button>
+            } />
+            {products.length ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 md:gap-4">
+              {products.map((product) => <ProductCard key={product.id} product={product} />)}
+            </div> : <div className="store-empty-shelf">ยังไม่มีสินค้าในหมวดนี้</div>}
+          </section>
+        );
+      })}
 
       {/* รีวิวจากลูกค้า + สินค้าที่มีคนซื้อ — เลื่อนไปข้าง ๆ เรื่อย ๆ วนไม่สิ้นสุด */}
       <section className="relative py-12 border-y border-border bg-black/30">
@@ -315,57 +315,16 @@ function TrustBar({ stats, loading }: { stats: { users: number; products: number
   );
 }
 
-function CategoryBanner({ cat, loading, href }: { cat?: Category; loading: boolean; href: string }) {
-  if (loading || !cat) {
-    return <div className="gaming-card h-48 animate-pulse bg-secondary/40" />;
-  }
+function CategoryTile({ category }: { category: Category }) {
+  const href = category.type === 'TOPUP'
+    ? (category.slug === 'giftpass' ? '/topup/gift-pass' : `/topup/${category.slug}`)
+    : `/game-ids/${category.slug}`;
   return (
-    <button onClick={() => navigate(href)} className="gaming-card store-category-card group relative overflow-hidden text-left cursor-pointer h-48" aria-label={`เข้าหมวด ${cat.name}`}>
-      {cat.image && (
-        <img src={cat.image} alt={cat.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#000000]/90 via-[#000000]/55 to-transparent" />
-      <div className="relative flex h-full flex-col justify-end p-6">
-        <h3 className="font-display text-2xl font-bold text-white">{cat.name}</h3>
-        <p className="mt-1 text-sm text-[#d9b18d]/80 line-clamp-1">{cat.description}</p>
-        <div className="mt-3 flex items-center gap-3">
-          <span className="rounded-full bg-primary/25 border border-primary/40 px-3 py-1 text-xs font-medium text-[#d9b18d]">
-            มีไอดีพร้อมขาย {cat._count?.products ?? 0} ชิ้น
-          </span>
-          <span className="inline-flex items-center text-sm font-semibold text-[#f0b429]">
-            ดูไอดีทั้งหมด <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </span>
-        </div>
+    <button type="button" onClick={() => navigate(href)} className="store-category-tile group" aria-label={`เข้าหมวด ${category.name}`}>
+      <div className="store-category-image">
+        {category.image ? <img src={category.image} alt="" loading="lazy" /> : <Gamepad2 aria-hidden="true" />}
       </div>
-    </button>
-  );
-}
-
-function TopupServiceCard({ cat, loading }: { cat?: Category; loading: boolean }) {
-  const href = cat?.slug === 'giftpass' ? '/topup/gift-pass' : `/topup/${cat?.slug ?? ''}`;
-  if (loading || !cat) return <div className="gaming-card h-48 animate-pulse bg-secondary/40" />;
-  return (
-    <button
-      onClick={() => navigate(href)}
-      className="gaming-card store-category-card group relative h-48 overflow-hidden text-left cursor-pointer"
-      aria-label={`เข้าบริการ ${cat.name}`}
-    >
-      {cat.image && (
-        <img
-          src={cat.image}
-          alt={cat.name}
-          className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
-          loading="lazy"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#07070d]/95 via-[#07070d]/55 to-[#07070d]/10" />
-      <div className="relative flex h-full flex-col justify-end p-6">
-        <h3 className="font-display text-2xl font-bold text-white group-hover:text-primary transition-colors">{cat.name}</h3>
-        <p className="mt-1 text-sm text-white/80 line-clamp-2">{cat.description}</p>
-        <div className="mt-3 inline-flex items-center text-sm font-semibold text-[#d9b18d]">
-          เลือกแพ็กเกจ ({cat._count?.packages ?? 0} แพ็ก) <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" />
-        </div>
-      </div>
+      <div className="store-category-copy"><h3>{category.name}</h3><p>{category.description || 'เลือกดูรายการในหมวดนี้'}</p></div>
     </button>
   );
 }
