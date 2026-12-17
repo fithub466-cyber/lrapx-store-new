@@ -588,3 +588,12 @@ html.lrapx-route-leaving main {
 .store-entry-logo { width: 44px; height: 44px; object-fit: contain; }
 .store-entry-url { margin-top: 26px; padding: 8px; color: #c69299; font-size: 12px; letter-spacing: .06em; cursor: pointer; }
 .store-entry-url:hover { color: #fff; }
+
+/* The red STORE lettering rises over the white lettering once on entry. */
+.store-welcome-title .store-title-fill { position: relative; color: #fff5f6; -webkit-text-stroke: 0; }
+.store-title-fill::after {
+  content: attr(data-text); position: absolute; inset: 0; color: #f44961;
+  clip-path: inset(100% 0 0); animation: store-fill-up 1.8s cubic-bezier(.22, 1, .36, 1) .35s both;
+}
+@keyframes store-fill-up { to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { .store-title-fill::after { animation: none; clip-path: inset(0); } }

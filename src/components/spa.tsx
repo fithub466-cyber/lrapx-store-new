@@ -136,7 +136,6 @@ export default function App() {
   const { refresh, setSidebarOpen } = useApp();
   const [loaderSettings, setLoaderSettings] = useState<Record<string, string>>({});
   const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [loaderLogoVersion, setLoaderLogoVersion] = useState(0);
   const [minimumLoaderElapsed, setMinimumLoaderElapsed] = useState(false);
   const [typedLoaderUrl, setTypedLoaderUrl] = useState('');
   const [loaderCopied, setLoaderCopied] = useState(false);
@@ -219,8 +218,6 @@ export default function App() {
     api<{ settings: Record<string, string> }>('/api/data/settings', { silent: true })
       .then((d) => {
         setLoaderSettings(d.settings);
-        // เปลี่ยน query ทุกครั้งที่โหลดหน้า เพื่อไม่ให้ CDN/เบราว์เซอร์แสดงไฟล์โลโก้เก่าที่ URL เดิม
-        setLoaderLogoVersion(Date.now());
       })
       .catch(() => {})
       .finally(() => setSettingsLoaded(true));
@@ -241,16 +238,6 @@ export default function App() {
     setSidebarOpen(false);
   }, [path, setSidebarOpen]);
 
-  // ป้องกัน hydration mismatch: SSR เรนเดอร์ skeleton เดียวกับ client เฟรมแรก
-  const loaderLogo = loaderSettings.loader_logo || loaderSettings.store_logo || "/images/logo.png";
-  const withLoaderCacheBuster = (src: string) => {
-    if (!src || src.startsWith('data:') || src.startsWith('blob:')) return src;
-    const hashIndex = src.indexOf('#');
-    const base = hashIndex >= 0 ? src.slice(0, hashIndex) : src;
-    const hash = hashIndex >= 0 ? src.slice(hashIndex) : '';
-    return `${base}${base.includes('?') ? '&' : '?'}v=${loaderLogoVersion}${hash}`;
-  };
-  const loaderLogoSrc = withLoaderCacheBuster(loaderLogo);
   if (!mounted || !settingsLoaded || !minimumLoaderElapsed || !enteredWebsite) {
     return (
       <div className={`store-welcome store-entry w-full text-white transition-opacity duration-700 ease-in-out ${leavingLoader ? "pointer-events-none opacity-0" : "opacity-100"}`}>
@@ -266,12 +253,12 @@ export default function App() {
 
         <div className="store-welcome-stars" aria-hidden="true" />
         <div className="store-entry-brand">
-          <img src={loaderLogoSrc} alt="" className="store-entry-logo" />
+          <img src="/images/lrapx-new-logo.png" alt="" className="store-entry-logo" />
           <span>LRAPX STORE</span>
         </div>
         <div className="store-welcome-content">
           <p className="store-welcome-eyebrow"><span /> YOUR GAMING STORE <span /></p>
-          <h1 className="store-welcome-title"><span>LRAPX</span><span>STORE</span></h1>
+          <h1 className="store-welcome-title"><span>LRAPX</span><span className="store-title-fill" data-text="STORE">STORE</span></h1>
           <p className="store-welcome-badge"><i aria-hidden="true" /> LRAPX STORE · GAME ID &amp; TOP UP</p>
           <p className="store-welcome-description">ยินดีต้อนรับสู่ <strong>LRAPX STORE</strong><br />ไอดีเกมและบริการเติมเกม ครบในร้านเดียว</p>
           <div className="store-welcome-actions">
