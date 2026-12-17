@@ -589,30 +589,33 @@ html.lrapx-route-leaving main {
 .store-entry-url { margin-top: 26px; padding: 8px; color: #c69299; font-size: 12px; letter-spacing: .06em; cursor: pointer; }
 .store-entry-url:hover { color: #fff; }
 
-/* Silver and red take turns rising through the STORE lettering. */
+/* Two whole words slide upward in turn, while the accessible text stays in place. */
 .store-welcome-title .store-title-fill {
-  position: relative; color: #e4e4e9; -webkit-text-stroke: 0;
+  position: relative; overflow: hidden; color: transparent; -webkit-text-stroke: 0;
 }
 .store-title-fill::before, .store-title-fill::after {
   content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
-  clip-path: inset(100% 0 0); -webkit-text-stroke: 0;
+  -webkit-text-stroke: 0; will-change: transform;
 }
 .store-title-fill::before {
-  color: #f44961; animation: store-red-rise 5s ease-in-out infinite;
+  color: #e4e4e9; animation: store-silver-slide 5s cubic-bezier(.65, 0, .35, 1) infinite;
 }
 .store-title-fill::after {
-  color: #e4e4e9; animation: store-silver-rise 5s ease-in-out infinite;
+  color: #f44961; animation: store-red-slide 5s cubic-bezier(.65, 0, .35, 1) infinite;
 }
-@keyframes store-red-rise {
-  0%, 10% { clip-path: inset(100% 0 0); }
-  40%, 99.99% { clip-path: inset(0 0 0); }
-  100% { clip-path: inset(100% 0 0); }
+@keyframes store-silver-slide {
+  0%, 18% { transform: translateY(0); }
+  38%, 49.99% { transform: translateY(-110%); }
+  50%, 60% { transform: translateY(110%); }
+  80%, 100% { transform: translateY(0); }
 }
-@keyframes store-silver-rise {
-  0%, 50% { clip-path: inset(100% 0 0); }
-  80%, 99.99% { clip-path: inset(0 0 0); }
-  100% { clip-path: inset(100% 0 0); }
+@keyframes store-red-slide {
+  0%, 18% { transform: translateY(110%); }
+  38%, 60% { transform: translateY(0); }
+  80%, 99.99% { transform: translateY(-110%); }
+  100% { transform: translateY(110%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .store-title-fill::before, .store-title-fill::after { animation: none; }
+  .store-title-fill::before { animation: none; }
+  .store-title-fill::after { animation: none; transform: translateY(110%); }
 }
