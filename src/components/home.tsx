@@ -228,13 +228,13 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
   const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
 
   return (
-    <section className="home-hero relative w-full bg-transparent pt-4 pb-8 sm:pt-5 sm:pb-10 lg:pt-6 lg:pb-12">
+    <section className="home-hero relative w-full bg-transparent pt-2 pb-8 sm:pt-3 sm:pb-10 lg:pt-4 lg:pb-12">
       <div className="mx-auto w-[90%] max-w-5xl">
         {settings.hero_corner_image && (
           <div
             className="relative z-20 mb-[-14px] ml-0 h-auto max-w-full sm:mb-[-20px]"
             style={{
-              width: (Math.min(100, Math.max(10, Number(settings.hero_corner_width) || 38))) + '%',
+              width: Math.min(100, Math.max(10, Number(settings.hero_corner_width) || 38) * 1.12) + '%',
               maxWidth: 620,
               transform: 'translateY(' + Math.min(300, Math.max(-300, Number(settings.hero_corner_offset_y) || 0)) + 'px)',
             }}
