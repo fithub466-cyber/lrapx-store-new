@@ -234,7 +234,7 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
           <div
             className="relative z-20 mb-[-14px] ml-0 h-auto max-w-full sm:mb-[-20px]"
             style={{
-              width: (Math.min(100, Math.max(10, Number(settings.hero_corner_width) || 38)) * 0.8) + '%',
+              width: (Math.min(100, Math.max(10, Number(settings.hero_corner_width) || 38))) + '%',
               maxWidth: 620,
               transform: 'translateY(' + Math.min(300, Math.max(-300, Number(settings.hero_corner_offset_y) || 0)) + 'px)',
             }}
@@ -252,7 +252,7 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
         )}
         <div
           className="relative mx-auto w-full overflow-hidden rounded-[18px] bg-transparent sm:rounded-[26px]"
-          style={{ aspectRatio: imageAspectRatio ?? '100 / 35' }}
+          style={{ aspectRatio: imageAspectRatio ? imageAspectRatio * 1.3 : '100 / 27' }}
         >
         {!loading && (
           <div className="shine-sweep shine-target-hero absolute inset-0 overflow-hidden rounded-[18px] sm:rounded-[26px]" style={{ borderRadius: 18, clipPath: "inset(0 round 18px)" }}>
@@ -261,7 +261,7 @@ function Hero({ settings, loading }: { settings: Record<string, string>; loading
               key={image}
               src={image}
               alt="LrapX Store"
-              className="home-hero-image absolute inset-0 h-full w-full object-contain"
+              className="home-hero-image absolute inset-0 h-full w-full object-cover"
               style={{ borderRadius: 18, clipPath: "inset(0 round 18px)" }}
               onLoad={(event) => {
                 const { naturalWidth, naturalHeight } = event.currentTarget;
